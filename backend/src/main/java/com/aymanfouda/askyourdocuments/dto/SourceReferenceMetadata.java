@@ -1,7 +1,10 @@
 package com.aymanfouda.askyourdocuments.dto;
 
+import java.util.List;
+
 public record SourceReferenceMetadata(
     Integer sourceNumber,
     String fileName,
-    Integer chunkIndex
+    Integer chunkIndex,
+    List<Integer> pageNumbers
 ) {}

@@ -1,42 +1,30 @@
 package com.aymanfouda.askyourdocuments.service;
 
 import java.util.List;
-import java.util.Locale;
 
-import org.springframework.ai.reader.tika.TikaDocumentReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
+
+import ai.docling.serve.api.DoclingServeApi;
+import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
+import io.arconia.ai.document.docling.DoclingDocumentReader;
 
 @Component 
 public class DocumentIngestionService {
 
     private final VectorStore vectorStore;
+    private final DoclingServeApi doclingServeApi;
 
-    private final TokenTextSplitter textSplitter = 
-        TokenTextSplitter.builder()
-            .withChunkSize(800)
-            .withChunkOverlap(100)
-            .build();
-
-    public DocumentIngestionService(VectorStore vectorStore) {
+    public DocumentIngestionService(VectorStore vectorStore, DoclingServeApi doclingServeApi) {
         this.vectorStore = vectorStore;
+        this.doclingServeApi = doclingServeApi;
     }
 
     public void ingestDocument(Document savedDocument) {
-        
-        String extension = StringUtils.getFilenameExtension(savedDocument.getFileName());
-
-        if (extension == null) {
-            throw new IllegalArgumentException("Unable to determine document format");
-        }
-
-        extension = extension.toLowerCase(Locale.ROOT);
 
         Resource resource = new FileSystemResource(savedDocument.getFilePath());
 
@@ -44,46 +32,49 @@ public class DocumentIngestionService {
             throw new IllegalStateException("Unable to read the uploaded document");
         }
 
-        TikaDocumentReader reader = new TikaDocumentReader(resource);
+        List<org.springframework.ai.document.Document> chunks = 
+            DoclingDocumentReader.builder()
+                .doclingServeApi(doclingServeApi)
+                .files(resource)
+                .chunkerOptions(
+                    HybridChunkerOptions.builder()
+                        .maxTokens(768)
+                        .tokenizer("Qwen/Qwen3-Embedding-0.6B")
+                        .mergePeers(true)
+                        .build()
+                )
+                .build()
+                .get()
+                .stream()
+                .filter(
+                    chunk -> chunk.getText() != null 
+                    && !chunk.getText().isBlank()
+                )
+                .toList();
 
-        List<org.springframework.ai.document.Document> extractedDocuments = reader.read();
-
-        List<org.springframework.ai.document.Document> documents = extractedDocuments
-            .stream()
-            .filter(document -> document.getText() != null && !document.getText().isBlank())
-            .toList();
-
-        if(documents.isEmpty()) {
-            throw new IllegalStateException("No readable text was found in the document");
-        }
-
-        for(org.springframework.ai.document.Document document: documents) {
-            document.getMetadata()
-                .put("document_id", savedDocument.getId());
-
-            document.getMetadata()
-                .put("file_name", savedDocument.getFileName());
-
-            if(savedDocument.getContentType() != null) {
-                document.getMetadata()
-                    .put("content_type", savedDocument.getContentType());
-            }
-        }
-
-        List<org.springframework.ai.document.Document> chunks = textSplitter.apply(documents);
-        
         if(chunks.isEmpty()) {
-            throw new IllegalStateException("No chunks were generated from the document.");
+            throw new IllegalStateException("No readable text was found in the document");
         }
 
         for(int i=0; i<chunks.size(); i++) {
             chunks.get(i).getMetadata()
                 .put("chunk_index", i);
+
+            chunks.get(i).getMetadata()
+                .put("document_id", savedDocument.getId().toString());
+
+            chunks.get(i).getMetadata()
+                .put("file_name", savedDocument.getFileName());
+
+            if(savedDocument.getContentType() != null) {
+                chunks.get(i).getMetadata()
+                    .put("content_type", savedDocument.getContentType());
+            }
         }
 
         vectorStore.add(chunks);
     }
 
+    //TODO: Add Method to Delete Document Chunks From VectorDB When Deleting a Document
 
-    //TODO: deleteDocumentChunksFromVectorDB
 }

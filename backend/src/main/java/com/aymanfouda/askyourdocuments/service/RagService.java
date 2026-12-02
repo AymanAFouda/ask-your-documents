@@ -22,7 +22,6 @@ import org.springframework.util.StreamUtils;
 import com.aymanfouda.askyourdocuments.dto.ChatRagResponse;
 import com.aymanfouda.askyourdocuments.dto.SourceReferenceMetadata;
 
-
 @Service 
 public class RagService {
 
@@ -45,8 +44,8 @@ public class RagService {
         //TODO: adjust topk and similarityThreshold to get better responses
         SearchRequest searchRequest = SearchRequest.builder()
             .query(message)
-            .topK(3)
-            .similarityThreshold(0.5)
+            .topK(5)
+            .similarityThreshold(0.6)
             .build();
 
         List<org.springframework.ai.document.Document> retrievedDocuments = vectorStore.similaritySearch(searchRequest);
@@ -124,10 +123,13 @@ public class RagService {
 
             Integer chunkIndex = (Integer) document.getMetadata().get("chunk_index");
 
+            List<Integer> pageNumbers = (List<Integer>) document.getMetadata().get("page_numbers");
+
             sourcesMetadata.add(new SourceReferenceMetadata(
                 sourceNumber,
                 fileName,
-                chunkIndex
+                chunkIndex,
+                pageNumbers
             ));
         }
 
@@ -142,36 +144,4 @@ public class RagService {
             throw new IllegalStateException("Could not load the system prmpt");
         }
     }
-
-    /*
-    List<SourceReference> sources = new ArrayList<>();
-    
-    String snippet = text.length() > 500 
-        ? text.substring(0, 500) + "..." 
-        : text;
-
-    sources.add(new SourceReference(
-        sourceNumber,
-        fileName,
-        chunkIndex,
-        snippet
-    ));
-    */
-
-    /*
-    AI TIME LOGS:
-
-    Long startTime = System.currentTimeMillis();
-
-    Long retrievalTime = System.currentTimeMillis() - startTime;
-
-    long generationStartTime = System.currentTimeMillis();
-
-    long generationTime = System.currentTimeMillis() - generationStartTime;
-
-    System.out.println("Retrieval time: " + retrievalTime + " ms");
-    System.out.println("Generation time: " + generationTime + " ms");
-
-    */
-
 }
