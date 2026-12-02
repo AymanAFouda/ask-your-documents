@@ -1,0 +1,38 @@
+@theme {
+    /* Colors */
+    --color-primary: #23856B;
+    --color-body: #ffffff;
+    --color-border: #e1e1e1;
+    --color-theme-light: #f2f2f2;
+    --color-theme-dark: #1a202c;
+
+    /* Text colors */
+    --color-text: #555555;
+    --color-dark: #222222;
+    --color-light: #999999;
+
+    /* Fonts */
+    /*--font-primary: "Raleway", sans-serif;*/
+    /*--font-secondary: "Merriweather Sans", sans-serif;*/
+
+    /* Font sizes */
+    --text-base: 16px;
+    --text-h6: 1rem;
+    --text-h5: 1.2rem;
+    --text-h4: 1.44rem;
+    --text-h3: 1.728rem;
+    --text-h2: 2.0736rem;
+    --text-h1: 2.48832rem;
+
+    /* Smaller heading sizes */
+    --text-h1-sm: 1.990656rem;
+    --text-h2-sm: 1.65888rem;
+    --text-h3-sm: 1.3824rem;
+
+    /* Breakpoints */
+    --breakpoint-sm: 33.75rem;
+    --breakpoint-md: 48rem;
+    --breakpoint-lg: 62rem;
+    --breakpoint-xl: 80rem;
+    --breakpoint-2xl: 96rem;
+}
