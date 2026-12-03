@@ -4,13 +4,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.document.Document;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -28,6 +34,8 @@ public class RagService {
     private final ChatClient chatClient;
     private final VectorStore vectorStore;
     private final String systemPrompt;
+    private static final Pattern CITATION_PATTERN =
+        Pattern.compile("\\[(§\\d+(?:\\s*,\\s*§\\d+)*)\\]");
 
     public RagService(
             OllamaChatModel chatModel, 
@@ -41,18 +49,73 @@ public class RagService {
 
     public ChatRagResponse getChatResponse(String message) {
         
+        //Retrieve relevant document chunks
         //TODO: adjust topk and similarityThreshold to get better responses
         SearchRequest searchRequest = SearchRequest.builder()
             .query(message)
             .topK(5)
-            .similarityThreshold(0.6)
+            .similarityThreshold(0.5)
             .build();
 
-        List<org.springframework.ai.document.Document> retrievedDocuments = vectorStore.similaritySearch(searchRequest);
+        List<org.springframework.ai.document.Document> retrievedChunks = vectorStore.similaritySearch(searchRequest);
 
-        String context = buildContext(retrievedDocuments);
-        List<SourceReferenceMetadata> sourcesMetadata = buildSourcesMetadata(retrievedDocuments);
+        // Collect metadata for each retrieved chunk
+        List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
 
+        for(int i=0; i<retrievedChunks.size(); i++) {
+            org.springframework.ai.document.Document chunk  = retrievedChunks.get(i);
+
+            int sourceNumber = i+1;
+
+            String documentId = chunk.getMetadata().get("document_id").toString();
+
+            String fileName = chunk.getMetadata()
+                .getOrDefault("file_name", "Uploaded document")
+                .toString();
+
+            Integer chunkIndex = (Integer) chunk.getMetadata().get("chunk_index");
+
+            List<Integer> pageNumbers = (List<Integer>) chunk.getMetadata().get("page_numbers");
+
+            sourcesMetadata.add(new SourceReferenceMetadata(
+                sourceNumber,
+                documentId,
+                fileName,
+                chunkIndex,
+                pageNumbers
+            ));
+        }
+
+        // Assemble the retrieved chunks into a context for the AI model
+        StringBuilder context = new StringBuilder();
+
+        for( int i=0; i<retrievedChunks.size(); i++ ) {
+            org.springframework.ai.document.Document chunk = retrievedChunks.get(i);
+
+            int sourceNumber = i+1;
+            
+            String fileName = chunk.getMetadata()
+                .getOrDefault("file_name", "Uploaded document")
+                .toString();
+
+            String text = chunk.getText();
+
+            context.append("""
+                ===== SOURCE %d =====
+
+                sourceNumber: %d
+                fileName: %s
+
+                BEGIN SOURCE CONTENT
+
+                %s
+
+                END SOURCE CONTENT
+
+                """.formatted(sourceNumber, sourceNumber, fileName, text));
+        }
+
+        // Construct the user prompt
         String userPrompt = """
             Question:
             %s
@@ -62,78 +125,112 @@ public class RagService {
             %s
             """.formatted(message, context);
 
+        // Combine system instructions and user prompt
         Prompt prompt = new Prompt(List.of(
             new SystemMessage(systemPrompt),
             new UserMessage(userPrompt)
         ));
 
+        // Generate the answer
         String answer = chatClient
             .prompt(prompt)
             .call()
             .content();
 
-        return new ChatRagResponse(answer, sourcesMetadata);
-    }
-
-    private String buildContext(List<org.springframework.ai.document.Document> retrievedDocuments) {
-        StringBuilder context = new StringBuilder();
-
-        for( int i=0; i<retrievedDocuments.size(); i++ ) {
-            org.springframework.ai.document.Document document = retrievedDocuments.get(i);
-
-            int sourceNumber = i+1;
-            
-            String fileName = document.getMetadata()
-                .getOrDefault("file_name", "Uploaded document")
-                .toString();
-
-            String text = document.getText();
-
-            context.append("===== RETRIEVED SOURCE ")
-                .append(sourceNumber)
-                .append(" =====\n\n")
-                .append("sourceNumber: ")
-                .append(sourceNumber)
-                .append("\n")
-                .append("fileName: ")
-                .append(fileName)
-                .append("\n\n")
-                .append("BEGIN SOURCE CONTENT\n\n")
-                .append(text)
-                .append("\n\n")
-                .append("END SOURCE CONTENT\n\n");
+        // Handle an empty answer
+        if (answer == null || answer.isBlank()) {
+            return new ChatRagResponse("", List.of());
         }
 
-        context.append("===== END RETRIEVED SOURCE 1 =====");
+        // Map original source numbers to new citation numbers based on their first appearance 
+        Map<Integer, Integer> citationMap = new LinkedHashMap<>();
+        
+        // 1. Identify all valid source citations used in the generated answer
+        Matcher matcher = CITATION_PATTERN.matcher(answer);
 
-        return context.toString();
-    }
+        while (matcher.find()) {
 
-    private List<SourceReferenceMetadata> buildSourcesMetadata(List<Document> retrievedDocuments) {
-        List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
+            // Extract individual citation numbers
+            String[] numbers = matcher.group(1).split(",");
 
-        for(int i=0; i<retrievedDocuments.size(); i++) {
-            org.springframework.ai.document.Document document = retrievedDocuments.get(i);
+            for (String number : numbers) {
 
-            int sourceNumber = i+1;
+                Integer original = Integer.parseInt(number.trim().substring(1));
 
-            String fileName = document.getMetadata()
-                .getOrDefault("file_name", "Uploaded document")
-                .toString();
+                // Keep only citation numbers that correspond to retrieved chunks
+                if (original != null &&
+                    original >= 1 &&
+                    original <= retrievedChunks.size()) {
 
-            Integer chunkIndex = (Integer) document.getMetadata().get("chunk_index");
+                    // Assign a sequential citation number the first time a source appears
+                    citationMap.putIfAbsent(
+                        original,
+                        citationMap.size() + 1
+                    );
+                }
+            }
+        }
 
-            List<Integer> pageNumbers = (List<Integer>) document.getMetadata().get("page_numbers");
+        // 2. Replace the original citation numbers with their new sequential numbers
+        Matcher replaceMatcher = CITATION_PATTERN.matcher(answer);
 
-            sourcesMetadata.add(new SourceReferenceMetadata(
-                sourceNumber,
-                fileName,
-                chunkIndex,
-                pageNumbers
+        StringBuffer updatedAnswer = new StringBuffer();
+
+        while (replaceMatcher.find()) {
+
+            String[] numbers = replaceMatcher.group(1).split(",");
+
+            // Collect the new citation numbers while preserving their order and removing duplicates
+            Set<Integer> newNumbers = new LinkedHashSet<>();
+
+            for (String number : numbers) {
+
+                Integer original = Integer.parseInt(number.trim().substring(1));
+
+                if (original != null) {
+                    Integer newNumber = citationMap.get(original);
+
+                    if (newNumber != null) {
+                        newNumbers.add(newNumber);
+                    }
+                }
+            }
+
+            // Reconstruct the citation using the new source numbers
+            String replacement = newNumbers.isEmpty()
+                ? ""
+                : newNumbers.stream()
+                    .map(n -> "§" + n)
+                    .collect(Collectors.joining(", ", "[", "]"));
+
+            replaceMatcher.appendReplacement(
+                updatedAnswer,
+                Matcher.quoteReplacement(replacement)
+            );
+        }
+
+        replaceMatcher.appendTail(updatedAnswer);
+
+        // 3. Build a filtered source list containing only the chunks cited by the AI
+        List<SourceReferenceMetadata> filteredSources = new ArrayList<>();
+
+        for (Map.Entry<Integer, Integer> entry : citationMap.entrySet()) {
+
+            // Retrieve the original chunk metadata using its original source number
+            SourceReferenceMetadata chunkMetadata = sourcesMetadata.get(entry.getKey() - 1);
+
+            // Preserve the original metadata while assigning the new citation number
+            filteredSources.add(new SourceReferenceMetadata(
+                entry.getValue(),
+                chunkMetadata.documentId(),
+                chunkMetadata.fileName(),
+                chunkMetadata.chunkIndex(),
+                chunkMetadata.pageNumbers()
             ));
         }
 
-        return sourcesMetadata;
+        // Return the renumbered answer together with metadata for only the cited sources
+        return new ChatRagResponse(updatedAnswer.toString(), filteredSources);
     }
 
     private String loadSystemPrompt(Resource resource) {

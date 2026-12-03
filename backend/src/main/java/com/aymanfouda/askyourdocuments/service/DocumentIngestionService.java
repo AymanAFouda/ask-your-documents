@@ -25,13 +25,15 @@ public class DocumentIngestionService {
     }
 
     public void ingestDocument(Document savedDocument) {
-
+        
+        // Retireve and Validate the uploaded file
         Resource resource = new FileSystemResource(savedDocument.getFilePath());
 
         if(!resource.exists() || !resource.isReadable()) {
             throw new IllegalStateException("Unable to read the uploaded document");
         }
 
+        // Extract and filter document chunks
         List<org.springframework.ai.document.Document> chunks = 
             DoclingDocumentReader.builder()
                 .doclingServeApi(doclingServeApi)
@@ -56,6 +58,7 @@ public class DocumentIngestionService {
             throw new IllegalStateException("No readable text was found in the document");
         }
 
+        // Attach document metadata to each chunk
         for(int i=0; i<chunks.size(); i++) {
             chunks.get(i).getMetadata()
                 .put("chunk_index", i);
@@ -72,9 +75,9 @@ public class DocumentIngestionService {
             }
         }
 
+        // Store chunks in the vector database
         vectorStore.add(chunks);
     }
 
     //TODO: Add Method to Delete Document Chunks From VectorDB When Deleting a Document
-
 }
