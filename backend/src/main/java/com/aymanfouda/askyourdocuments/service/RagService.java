@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,18 +31,18 @@ import com.aymanfouda.askyourdocuments.dto.SourceReferenceMetadata;
 
 @Service 
 public class RagService {
-
     private final ChatClient chatClient;
     private final VectorStore vectorStore;
     private final String systemPrompt;
+
     private static final Pattern CITATION_PATTERN =
         Pattern.compile("\\[(§\\d+(?:\\s*,\\s*§\\d+)*)\\]");
 
     public RagService(
             OllamaChatModel chatModel, 
             VectorStore vectorStore,
-            @Value("classpath:/prompts/rag-system-prompt.txt")
-            Resource systemPromptSource) {
+            @Value("${rag-system-prompt.path}") Resource systemPromptSource
+        ) {
         this.chatClient = ChatClient.create(chatModel);
         this.vectorStore = vectorStore;
         this.systemPrompt = loadSystemPrompt(systemPromptSource);
@@ -49,8 +50,8 @@ public class RagService {
 
     public ChatRagResponse getChatResponse(String message) {
         
-        //Retrieve relevant document chunks
-        //TODO: adjust topk and similarityThreshold to get better responses
+        // Retrieve relevant document chunks
+        // TODO: Experiment with topK and similarityThreshold to improve retrieval quality
         SearchRequest searchRequest = SearchRequest.builder()
             .query(message)
             .topK(5)
@@ -59,47 +60,31 @@ public class RagService {
 
         List<org.springframework.ai.document.Document> retrievedChunks = vectorStore.similaritySearch(searchRequest);
 
-        // Collect metadata for each retrieved chunk
-        List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
-
-        for(int i=0; i<retrievedChunks.size(); i++) {
-            org.springframework.ai.document.Document chunk  = retrievedChunks.get(i);
-
-            int sourceNumber = i+1;
-
-            String documentId = chunk.getMetadata().get("document_id").toString();
-
-            String fileName = chunk.getMetadata()
-                .getOrDefault("file_name", "Uploaded document")
-                .toString();
-
-            Integer chunkIndex = (Integer) chunk.getMetadata().get("chunk_index");
-
-            List<Integer> pageNumbers = (List<Integer>) chunk.getMetadata().get("page_numbers");
-
-            sourcesMetadata.add(new SourceReferenceMetadata(
-                sourceNumber,
-                documentId,
-                fileName,
-                chunkIndex,
-                pageNumbers
-            ));
+        // Return early when no relevant chunks are found
+        if (retrievedChunks.isEmpty()) {
+            return new ChatRagResponse(
+                "I couldn't find relevant information in the uploaded documents.",
+                List.of()
+            );
         }
 
-        // Assemble the retrieved chunks into a context for the AI model
+        // Collect metadata and build the context for each retrieved chunk
+        List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
         StringBuilder context = new StringBuilder();
 
-        for( int i=0; i<retrievedChunks.size(); i++ ) {
-            org.springframework.ai.document.Document chunk = retrievedChunks.get(i);
+        for (int i=0; i < retrievedChunks.size(); i++) {
+            org.springframework.ai.document.Document chunk  = retrievedChunks.get(i);
+            Map<String, Object> metadata = chunk.getMetadata();
 
+            // Extract the chunk's metadata and assign its source number
             int sourceNumber = i+1;
-            
-            String fileName = chunk.getMetadata()
-                .getOrDefault("file_name", "Uploaded document")
-                .toString();
-
+            String documentId = metadata.get("document_id").toString();
+            String fileName = metadata.get("file_name").toString();
+            Integer chunkIndex = (Integer) metadata.get("chunk_index");
+            List<Integer> pageNumbers = (List<Integer>) metadata.get("page_numbers");
             String text = chunk.getText();
 
+            // Add the chunk's content to the AI context
             context.append("""
                 ===== SOURCE %d =====
 
@@ -113,9 +98,18 @@ public class RagService {
                 END SOURCE CONTENT
 
                 """.formatted(sourceNumber, sourceNumber, fileName, text));
+
+            // Store the metadata associated with the retrieved chunk
+            sourcesMetadata.add(new SourceReferenceMetadata(
+                sourceNumber,
+                documentId,
+                fileName,
+                chunkIndex,
+                pageNumbers
+            ));
         }
 
-        // Construct the user prompt
+        // Construct the user message containing the question and retrieved context
         String userPrompt = """
             Question:
             %s
@@ -125,41 +119,37 @@ public class RagService {
             %s
             """.formatted(message, context);
 
-        // Combine system instructions and user prompt
+        // Combine the system instructions and user message into a prompt
         Prompt prompt = new Prompt(List.of(
             new SystemMessage(systemPrompt),
             new UserMessage(userPrompt)
         ));
 
-        // Generate the answer
+        // Generate an answer
         String answer = chatClient
             .prompt(prompt)
             .call()
             .content();
 
-        // Handle an empty answer
-        if (answer == null || answer.isBlank()) {
-            return new ChatRagResponse("", List.of());
-        }
-
         // Map original source numbers to new citation numbers based on their first appearance 
         Map<Integer, Integer> citationMap = new LinkedHashMap<>();
-        
-        // 1. Identify all valid source citations used in the generated answer
+
         Matcher matcher = CITATION_PATTERN.matcher(answer);
+        StringBuffer updatedAnswer = new StringBuffer();
 
         while (matcher.find()) {
 
-            // Extract individual citation numbers
+            // Extract individual source numbers from the citation group
             String[] numbers = matcher.group(1).split(",");
 
-            for (String number : numbers) {
+            // Collect the new citation numbers while preserving their order and removing duplicates
+            Set<Integer> newNumbers = new LinkedHashSet<>();
 
+            for (String number : numbers) {
                 Integer original = Integer.parseInt(number.trim().substring(1));
 
                 // Keep only citation numbers that correspond to retrieved chunks
-                if (original != null &&
-                    original >= 1 &&
+                if (original >= 1 &&
                     original <= retrievedChunks.size()) {
 
                     // Assign a sequential citation number the first time a source appears
@@ -167,51 +157,28 @@ public class RagService {
                         original,
                         citationMap.size() + 1
                     );
-                }
-            }
-        }
 
-        // 2. Replace the original citation numbers with their new sequential numbers
-        Matcher replaceMatcher = CITATION_PATTERN.matcher(answer);
-
-        StringBuffer updatedAnswer = new StringBuffer();
-
-        while (replaceMatcher.find()) {
-
-            String[] numbers = replaceMatcher.group(1).split(",");
-
-            // Collect the new citation numbers while preserving their order and removing duplicates
-            Set<Integer> newNumbers = new LinkedHashSet<>();
-
-            for (String number : numbers) {
-
-                Integer original = Integer.parseInt(number.trim().substring(1));
-
-                if (original != null) {
-                    Integer newNumber = citationMap.get(original);
-
-                    if (newNumber != null) {
-                        newNumbers.add(newNumber);
-                    }
+                    // Retrieve the new citation number assigned to the original source
+                    newNumbers.add(citationMap.get(original));
                 }
             }
 
-            // Reconstruct the citation using the new source numbers
+            // Reconstruct the citation using the new source numbers.
             String replacement = newNumbers.isEmpty()
                 ? ""
                 : newNumbers.stream()
                     .map(n -> "§" + n)
                     .collect(Collectors.joining(", ", "[", "]"));
 
-            replaceMatcher.appendReplacement(
+            matcher.appendReplacement(
                 updatedAnswer,
                 Matcher.quoteReplacement(replacement)
             );
         }
 
-        replaceMatcher.appendTail(updatedAnswer);
+        matcher.appendTail(updatedAnswer);
 
-        // 3. Build a filtered source list containing only the chunks cited by the AI
+        // Build a filtered source list containing only the chunks cited by the AI
         List<SourceReferenceMetadata> filteredSources = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> entry : citationMap.entrySet()) {
@@ -234,11 +201,11 @@ public class RagService {
     }
 
     private String loadSystemPrompt(Resource resource) {
-        try {
-            InputStream inputStream = resource.getInputStream();
+        try (InputStream inputStream = resource.getInputStream()) {
             return StreamUtils.copyToString(inputStream, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalStateException("Could not load the system prmpt");
+            throw new IllegalStateException("Could not load the system prompt");
         }
     }
+
 }
