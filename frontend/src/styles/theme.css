@@ -1,38 +1,50 @@
 @theme {
-    /* Colors */
-    --color-primary: #23856B;
-    --color-body: #ffffff;
-    --color-border: #e1e1e1;
-    --color-theme-light: #f2f2f2;
-    --color-theme-dark: #1a202c;
+    /* ========================================
+       Colors
+    ======================================== */
 
-    /* Text colors */
-    --color-text: #555555;
-    --color-dark: #222222;
-    --color-light: #999999;
+    /* Brand and primary actions */
+    --color-primary: #303B8E;
+    --color-primary-hover: #273477;
+    --color-primary-soft: #EEF2FB;
+
+    /* Application layout */
+    --color-app-header: #272A32;
+    --color-app-header-foreground: #FFFFFF;
+    --color-app-background: #FFFFFF;
+
+    /* Surfaces and borders */
+    --color-surface: #FFFFFF;
+    --color-surface-muted: #EFEFEF;
+    --color-surface-hover: #F7F7F8;
+    --color-border: #E2E2E2;
+    --color-border-strong: #D0D0D0;
+
+    /* Text */
+    --color-foreground: #25272D;
+    --color-muted-foreground: #858995;
+    --color-header-foreground: #FFFFFF;
+
+    /* Chat */
+    --color-user-message: #ECF2FB;
+
+    /* Status colors */
+    --color-success: #27975E;
+    --color-success-soft: #EDF7F0;
+
+    --color-warning: #D99A1B;
+    --color-warning-soft: #FFF7E8;
+
+    --color-danger: #D64B4B;
+    --color-danger-soft: #FDEFEF;
+
+
+    /* ========================================
+       Typography
+    ======================================== */
 
     /* Fonts */
-    /*--font-primary: "Raleway", sans-serif;*/
-    /*--font-secondary: "Merriweather Sans", sans-serif;*/
-
-    /* Font sizes */
-    --text-base: 16px;
-    --text-h6: 1rem;
-    --text-h5: 1.2rem;
-    --text-h4: 1.44rem;
-    --text-h3: 1.728rem;
-    --text-h2: 2.0736rem;
-    --text-h1: 2.48832rem;
-
-    /* Smaller heading sizes */
-    --text-h1-sm: 1.990656rem;
-    --text-h2-sm: 1.65888rem;
-    --text-h3-sm: 1.3824rem;
-
-    /* Breakpoints */
-    --breakpoint-sm: 33.75rem;
-    --breakpoint-md: 48rem;
-    --breakpoint-lg: 62rem;
-    --breakpoint-xl: 80rem;
-    --breakpoint-2xl: 96rem;
+    --font-brand: "Space Grotesk", sans-serif;
+    --font-primary: "DM Sans", sans-serif;
+    --font-heading: "Manrope", sans-serif;
 }
