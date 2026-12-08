@@ -1,7 +1,11 @@
+import ChatWindow from "../components/chat/ChatWindow";
+import DocumentsPanel from "../components/documents/DocumentsPanel";
+
 export default function ChatPage() {
     return(
-        <div>
-            <h1>Chat Page</h1>
+        <div className="flex">
+            <DocumentsPanel />
+            <ChatWindow />
         </div>
     )
 }
