@@ -16,9 +16,9 @@
     /* Surfaces and borders */
     --color-surface: #FFFFFF;
     --color-surface-muted: #EFEFEF;
-    --color-surface-hover: #F7F7F8;
+    --color-surface-hover: #D2D2D2;
     --color-border: #E2E2E2;
-    --color-border-strong: #D0D0D0;
+    --color-border-strong: #8E8E8E;
 
     /* Text */
     --color-foreground: #25272D;

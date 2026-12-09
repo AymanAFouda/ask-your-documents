@@ -1,7 +1,28 @@
-export default function DocumentList() {
-    return(
-        <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto py-3 px-4 w-full">
+import type { UploadedDocument } from "../../types/types";
+import DocumentItem from "./DocumentItem";
+import { IoDocumentTextOutline } from "react-icons/io5";
 
+interface DocumentListProps {
+    documents: UploadedDocument[]
+}
+
+export default function DocumentList( { documents }:DocumentListProps ) {
+    return(
+        <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto px-3 w-full">
+            { documents.length > 0 ? (
+                <ul className="flex flex-col gap-3 py-4">
+                    {documents.map( document => (
+                        <li key={document.id}>
+                            <DocumentItem document={document} />
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <div className="flex items-center mb-2">
+                    <IoDocumentTextOutline size={70} color="#858995" />
+                    <p className="text-muted-foreground font-bold block ml-1 mt-1">Your uploaded documents will be here.</p>
+                </div>
+            )}
         </div>
     )
 }
