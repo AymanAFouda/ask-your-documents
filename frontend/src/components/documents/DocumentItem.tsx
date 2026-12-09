@@ -21,7 +21,7 @@ export default function DocumentItem( { document }: DocumentItemProps ) {
                     <p className="ml-1">{document.filename}</p>
                 </div>
                 <div>
-                    <span className={`text-xs font-bold  ${statusStyles[document.status]}`} >{document.status}</span>
+                    <span className={`text-xs font-bold ${statusStyles[document.status]}`} >{document.status}</span>
                 </div>
             </div>
             <div className="shrink-0 w">
