@@ -15,7 +15,23 @@ export default function DocumentUpload() {
             <input
                 ref={fileInputRef}
                 type="file" 
-                accept=".pdf,.docx,.pptx,.xlsx,.epub,.txt,.md,.html,.htm,.csv,.png,.jpg,.jpeg,.tiff,.tif,.bmp,.webp"
+                accept="
+                    .pdf,
+                    .docx,.pptx,.xlsx,
+                    .odt,.ods,.odp,
+                    .epub,
+                    .txt,.md,
+                    .html,.htm,.xhtml,
+                    .mhtml,.mht,
+                    .csv,
+                    .rtf,
+                    .adoc,.asciidoc,.asc,
+                    .tex,.latex,
+                    .wiki,.wikitext,
+                    .eml,.msg,
+                    .boxnote,
+                    .vtt
+                "
                 className="hidden"
             />
 
