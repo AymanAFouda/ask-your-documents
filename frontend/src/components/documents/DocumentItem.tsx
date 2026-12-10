@@ -1,6 +1,5 @@
 import type { UploadedDocument } from "../../types/types"
 import { TfiTrash } from "react-icons/tfi";
-import { FaFilePdf } from "react-icons/fa6";
 import FileIcon from "./FileIcon";
 
 interface DocumentItemProps {
