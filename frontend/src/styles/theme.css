@@ -1,50 +1,60 @@
 @theme {
-    /* ========================================
-       Colors
-    ======================================== */
+   /* ========================================
+      Colors
+   ======================================== */
 
-    /* Brand and primary actions */
-    --color-primary: #303B8E;
-    --color-primary-hover: #273477;
-    --color-primary-soft: #EEF2FB;
+   /* Brand and primary actions */
+   --color-primary: #114E3B;
+   --color-primary-hover: #2F4841;
+   --color-primary-soft: #407E63;
 
-    /* Application layout */
-    --color-app-header: #272A32;
-    --color-app-header-foreground: #FFFFFF;
-    --color-app-background: #FFFFFF;
+   /* Application layout */
+   --color-app-header: #2F4841;
+   --color-app-header-foreground: #FFFFFF;
+   --color-app-background: #FFFFFF;
 
-    /* Surfaces and borders */
-    --color-surface: #FFFFFF;
-    --color-surface-muted: #EFEFEF;
-    --color-surface-hover: #D2D2D2;
-    --color-border: #E2E2E2;
-    --color-border-strong: #8E8E8E;
+   /* Surfaces and borders */
+   --color-surface: #FFFFFF;
+   --color-surface-muted: #E8EFEC;
+   --color-surface-hover: #CBD6D2;
+   --color-border: #CBD6D2;
+   --color-border-strong: #6E897F;
 
-    /* Text */
-    --color-foreground: #25272D;
-    --color-muted-foreground: #858995;
-    --color-header-foreground: #FFFFFF;
+   /* Text */
+   --color-foreground: #2F4841;
+   --color-muted-foreground: #536964;
+   --color-header-foreground: #FFFFFF;
 
-    /* Chat */
-    --color-user-message: #ECF2FB;
+   /* Chat */
+   --color-user-message: #CBD6D2;
 
-    /* Status colors */
-    --color-success: #27975E;
-    --color-success-soft: #EDF7F0;
+   /* Status colors */
+   --color-success: #407E63;
+   --color-success-soft: #E8EFEC;
 
-    --color-warning: #D99A1B;
-    --color-warning-soft: #FFF7E8;
+   --color-warning: #D99A1B;
+   --color-warning-soft: #FFF7E8;
 
-    --color-danger: #FF0E0E;
-    --color-danger-soft: #FDEFEF;
+   --color-danger: #D64B4B;
+   --color-danger-soft: #FDEFEF;
 
+   /* Document status indicators */
+   --color-status-ready: #E2EEE7;
+   --color-status-ready-hover: #D4E5DA;
+   --color-status-ready-border: #B8D2C2;
+   --color-status-ready-border-hover: #9FBEAB;
 
-    /* ========================================
-       Typography
-    ======================================== */
+   --color-status-processing: #F2F0DF;
+   --color-status-processing-hover: #EAE5C9;
+   --color-status-processing-border: #DED7AF;
+   --color-status-processing-border-hover: #CFC38B;
 
-    /* Fonts */
-    --font-brand: "Space Grotesk", sans-serif;
-    --font-primary: "DM Sans", sans-serif;
-    --font-heading: "Manrope", sans-serif;
+   /* ========================================
+      Typography
+   ======================================== */
+
+   /* Fonts */
+   --font-brand: "Space Grotesk", sans-serif;
+   --font-primary: "DM Sans", sans-serif;
+   --font-heading: "Manrope", sans-serif;
 }
