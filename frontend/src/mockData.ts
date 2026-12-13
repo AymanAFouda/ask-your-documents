@@ -132,5 +132,36 @@ Ultimately, the Scrum Master helps the team create an environment where Scrum ca
                 pageNumbers: [38]
             }
         ]
+    },
+
+    // User message
+    "Can you summarize the most important points?",
+
+    // AI response
+    {
+        content: `Here are the key takeaways:
+
+- The Scrum Master helps establish and maintain Scrum.
+- They support the Scrum Team in becoming more effective.
+- They help remove impediments and facilitate Scrum events.
+- Continuous improvement is encouraged through Sprint Retrospectives.
+
+Ultimately, the Scrum Master helps the team create an environment where Scrum can be practiced effectively. [§1, §2]`,
+        sources: [
+            {
+                sourceNumber: 1,
+                documentId: "doc-001",
+                fileName: "Scrum Guide 2020.pdf",
+                chunkIndex: 8,
+                pageNumbers: [8]
+            },
+            {
+                sourceNumber: 2,
+                documentId: "doc-002",
+                fileName: "Agile Team Handbook.pdf",
+                chunkIndex: 27,
+                pageNumbers: [38]
+            }
+        ]
     }
 ]
