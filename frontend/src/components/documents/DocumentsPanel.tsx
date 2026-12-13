@@ -19,7 +19,7 @@ let documents: UploadedDocument[] = [
   },
   {
     id: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-    filename: "system_architecture.ppt",
+    filename: "system_architecture_system_architecture.ppt",
     contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     status: "READY",
     uploadedAt: "2026-12-09T11:45:10.000Z"

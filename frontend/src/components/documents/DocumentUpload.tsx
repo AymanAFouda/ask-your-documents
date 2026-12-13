@@ -41,10 +41,12 @@ export default function DocumentUpload() {
                 className="
                     flex items-center justify-center w-full p-2
                     border-1 border-border rounded-full cursor-pointer shadow-lg
+                    bg-primary text-white
+                    transition-colors hover:bg-primary-hover
                 "
             >
                 <MdOutlineFileUpload size={28} />
-                <span className="font-bold text-foreground ml-2">Upload documents</span>
+                <span className="font-semibold font-heading ml-2">Upload documents</span>
             </button>
         </div>
     )

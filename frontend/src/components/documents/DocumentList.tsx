@@ -8,7 +8,7 @@ interface DocumentListProps {
 
 export default function DocumentList( { documents }:DocumentListProps ) {
     return(
-        <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto px-3 w-full">
+        <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto custom-scrollbar px-3 w-full">
             { documents.length > 0 ? (
                 <ul className="flex flex-col gap-3 py-4">
                     {documents.map( document => (

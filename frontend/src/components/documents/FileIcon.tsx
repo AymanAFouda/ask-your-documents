@@ -208,6 +208,6 @@ export default function FileIcon({ contentType }: FileIconProps ) {
         fileIconMap[normalizedContentType] ?? fileIconMap["fallback"];
     
     return(
-        <IconComponent className={`shrink-0 ${color}`} aria-hidden="true" />
+        <IconComponent size={20} className={`shrink-0 ${color}`} aria-hidden="true" />
     )
 }
