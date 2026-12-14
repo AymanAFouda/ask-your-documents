@@ -1,6 +1,7 @@
 package com.aymanfouda.askyourdocuments.service;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -39,7 +40,7 @@ public class DocumentService {
 
     public Document getDocumentById(UUID id) {
         return documentRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Could not find content with id: " + id));
+            .orElseThrow(() -> new RuntimeException("Could not find document with id: " + id));
     }
 
     @Transactional
@@ -76,5 +77,30 @@ public class DocumentService {
         return savedDocument;
     }
 
-    //TODO: Add a Method That Handles Deleting a Document
+    @Transactional
+    public void deleteDocumentById(UUID id) {
+
+        // Retrieve document from database
+        Document document = documentRepository
+            .findById(id)
+            .orElseThrow(() -> new RuntimeException("Could not find document with id: " + id));
+        
+        // Delete all ingested chunks from PgVector
+        documentIngestionService.deleteIngestedDocument(document.getId());
+
+        // Delete the original uploaded file
+        Path path = Path
+            .of(document.getFilePath().replace("\\", "/"))
+            .toAbsolutePath()
+            .normalize();
+
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to delete uploaded file: " + path, e);
+        }
+
+        // Delete the document metadata record
+        documentRepository.delete(document);
+    }
 }

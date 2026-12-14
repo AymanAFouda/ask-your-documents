@@ -13,9 +13,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.service.DocumentService;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-
 
 
 @RestController
@@ -41,5 +41,10 @@ public class DocumentController {
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Document uploadDocument(@RequestParam("file") MultipartFile file) throws IOException { 
         return documentService.saveDocument(file);
+    }
+
+    @DeleteMapping
+    public void deleteDocumentById(@PathVariable UUID id) {
+        documentService.deleteDocumentById(id);
     }
 }

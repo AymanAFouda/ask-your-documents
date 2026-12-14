@@ -1,8 +1,11 @@
 package com.aymanfouda.askyourdocuments.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -79,5 +82,11 @@ public class DocumentIngestionService {
         vectorStore.add(chunks);
     }
 
-    //TODO: Add Method to Delete Document Chunks From VectorDB When Deleting a Document
+    public void deleteIngestedDocument(UUID id) {
+        Filter.Expression filter = new FilterExpressionBuilder()
+            .eq("document_id", id)
+            .build();
+        
+        vectorStore.delete(filter);
+    }
 }
