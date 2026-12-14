@@ -5,10 +5,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
@@ -23,12 +25,25 @@ public class DocumentService {
     private DocumentRepository documentRepository;
     private DocumentIngestionService documentIngestionService;
 
-    public DocumentService(DocumentIngestionService documentIngestionService, DocumentRepository documentRepository) {
+    public DocumentService(
+        DocumentIngestionService documentIngestionService, 
+        DocumentRepository documentRepository
+    ) {
         this.documentIngestionService = documentIngestionService;
         this.documentRepository = documentRepository;
     }
 
-    public void uploadDocument(MultipartFile file) throws IOException {
+    public List<Document> getAllDocuments() {
+        return documentRepository.findAll();
+    }
+
+    public Document getDocumentById(UUID id) {
+        return documentRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Could not find content with id: " + id));
+    }
+
+    @Transactional
+    public Document saveDocument(MultipartFile file) throws IOException {
 
         // Validate the uploaded file
         if( file == null || file.isEmpty()) {
@@ -58,6 +73,7 @@ public class DocumentService {
 
         // Send document for ingestion
         documentIngestionService.ingestDocument(savedDocument);
+        return savedDocument;
     }
 
     //TODO: Add a Method That Handles Deleting a Document
