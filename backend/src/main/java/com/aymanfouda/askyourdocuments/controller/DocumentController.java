@@ -29,7 +29,7 @@ public class DocumentController {
     }
 
     @GetMapping
-    public List<Document> getAllDocuments(@RequestParam String param) {
+    public List<Document> getAllDocuments() {
         return documentService.getAllDocuments();
     }
     
@@ -43,7 +43,7 @@ public class DocumentController {
         return documentService.saveDocument(file);
     }
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     public void deleteDocumentById(@PathVariable UUID id) {
         documentService.deleteDocumentById(id);
     }
