@@ -1,6 +1,6 @@
 export interface UploadedDocument {
     id: string;
-    filename: string;
+    fileName: string;
     filePath: string;
     contentType: string;
     status?: "PROCESSING" | "READY";

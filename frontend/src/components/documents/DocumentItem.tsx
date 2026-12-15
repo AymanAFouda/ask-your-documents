@@ -23,19 +23,19 @@ export default function DocumentItem( { document }: DocumentItemProps ) {
         <div 
             className={`
                 flex border justify-between items-center p-2 rounded-lg
-                ${statusStyles[document.status]}
+                ${document.status? statusStyles[document.status] : statusStyles["READY"]}
             `}
         >
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                     <FileIcon contentType={document.contentType} />
-                    <span className="ml-0.5 mr-2 min-w-0 flex-1 truncate" title={document.filename}>
-                        {document.filename}
+                    <span className="ml-0.5 mr-2 min-w-0 flex-1 truncate font-primary text-sm font-semibold" title={document.fileName}>
+                        {document.fileName}
                     </span>
                 </div>
             </div>
             <div className="shrink-0 w">
-                <FaRegCircleXmark size={20} className="cursor-pointer text-primary hover:text-danger" />
+                <FaRegCircleXmark size={24} className="cursor-pointer text-primary hover:text-danger" />
             </div>
         </div>
     )

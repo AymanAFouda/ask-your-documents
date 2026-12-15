@@ -6,7 +6,7 @@ interface DocumentListProps {
     documents: UploadedDocument[]
 }
 
-export default function DocumentList( { documents }:DocumentListProps ) {
+export default function DocumentList({ documents }:DocumentListProps) {
     return(
         <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto custom-scrollbar px-3 w-full">
             
