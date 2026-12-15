@@ -23,5 +23,4 @@ public class AiChatController {
     public ChatRagResponse getChatResponse(@RequestParam String message) {
         return ragService.getChatResponse(message);
     }
-    
 }

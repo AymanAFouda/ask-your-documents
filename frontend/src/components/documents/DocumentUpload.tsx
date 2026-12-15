@@ -37,6 +37,7 @@ export default function DocumentUpload() {
 
             <button
                 type="button"
+                aria-label="Upload document"
                 onClick={handleClick}
                 className="
                     flex items-center justify-center w-full p-2
@@ -46,7 +47,7 @@ export default function DocumentUpload() {
                 "
             >
                 <MdOutlineFileUpload size={28} />
-                <span className="font-semibold font-heading ml-2">Upload documents</span>
+                <span className="font-semibold font-heading ml-2">Upload document</span>
             </button>
         </div>
     )
