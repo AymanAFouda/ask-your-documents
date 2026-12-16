@@ -1,6 +1,9 @@
+import type { ChatMessage } from "../../types/types";
+
+
 interface UserChatMessage {
-    message: string;
-    key: number;
+    message: ChatMessage;
+    key: string;
 }
 
 export default function UserChatMessage({ message, key }: UserChatMessage) {
@@ -12,7 +15,7 @@ export default function UserChatMessage({ message, key }: UserChatMessage) {
                 rounded-2xl py-2 px-4 ml-auto
             "
         >
-            <span>{message}</span>
+            <span>{message.content}</span>
         </div>
     )
 }

@@ -1,16 +1,14 @@
-export interface UploadedDocument {
-    id: string;
-    fileName: string;
-    filePath: string;
-    contentType: string;
-    status?: "PROCESSING" | "READY";
-    uploadedAt: string;
-};
+export type MessageRole = "user" | "aichatbot"
 
-export type UserMessage = string;
+export type ChatMessage = {
+    id: string;
+    role: MessageRole;
+    content: string;
+    sources?: SourceReference[];
+}
 
 export interface ChatResponse {
-    content: string;
+    answer: string;
     sources?: SourceReference[];
 }
 
@@ -21,3 +19,12 @@ export interface SourceReference {
     chunkIndex: number;
     pageNumbers: number[];
 }
+
+export interface UploadedDocument {
+    id: string;
+    fileName: string;
+    filePath: string;
+    contentType: string;
+    status?: "PROCESSING" | "READY";
+    uploadedAt: string;
+};

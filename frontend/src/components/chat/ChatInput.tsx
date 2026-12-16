@@ -1,10 +1,16 @@
 import { useRef, useState } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { FaArrowUp } from "react-icons/fa6";
+
+
+interface ChatInputProps {
+    onSend: (message: string) => Promise<void>;
+    isSending: boolean;
+}
 
 const MAX_HEIGHT = 192;
 
-export default function ChatInput() {
+export default function ChatInput({ onSend, isSending }: ChatInputProps) {
     const [message, setMessage] = useState("");
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -25,8 +31,27 @@ export default function ChatInput() {
         resizeTextarea(event.currentTarget);
     };
 
+    // Handle Submitting user message
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) =>  {
+        event.preventDefault();
+
+        const trimmedMessage = message.trim();
+
+        if (!trimmedMessage || isSending) return;
+
+        setMessage("");
+
+        if (textareaRef.current) {
+            textareaRef.current.style.height = "auto";
+            textareaRef.current.style.overflowY = "hidden";
+        }
+
+        await onSend(trimmedMessage);
+    }
+
     return(
         <form
+            onSubmit={handleSubmit}
             className="
                 flex items-end gap-3 rounded-3xl border border-border
                 bg-surface px-2 py-1 shadow-[0_4px_20px_rgba(0,0,0,0.2)]
@@ -50,7 +75,7 @@ export default function ChatInput() {
             <button
                 type="submit"
                 aria-label="Send message"
-                disabled={!message.trim()}
+                disabled={!message.trim() || isSending}
                 className="
                     flex size-9 shrink-0 items-center justify-center
                     rounded-full bg-primary text-white mb-0.5

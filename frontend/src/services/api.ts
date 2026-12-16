@@ -1,4 +1,4 @@
-import type { ChatResponse, UploadedDocument, UserMessage } from "../types/types";
+import type { ChatResponse, UploadedDocument } from "../types/types";
 
 const API_BASE_URL = "http://localhost:8080/api"
 
@@ -43,7 +43,7 @@ export async function deleteDocument(id: string): Promise<void> {
     }
 }
 
-export async function getChatResponse(message: UserMessage): Promise<ChatResponse> {
+export async function getChatResponse(message: string): Promise<ChatResponse> {
     const params = new URLSearchParams({ message });
     const response = await fetch(`${API_BASE_URL}/chat?${params.toString()}`);
 

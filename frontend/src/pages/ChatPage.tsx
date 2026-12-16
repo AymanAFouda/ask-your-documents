@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import ChatWindow from "../components/chat/ChatWindow";
 import DocumentsPanel from "../components/documents/DocumentsPanel";
-import type { UploadedDocument } from "../types/types";
-import { deleteDocument, getDocuments, uploadDocument } from "../services/api";
+import type { ChatMessage, UploadedDocument } from "../types/types";
+import { deleteDocument, getChatResponse, getDocuments, uploadDocument } from "../services/api";
 
 
 export default function ChatPage() {
     const [documentList, setDocumentList] = useState<UploadedDocument[]>([]);
+    const [conversation, setConversation] = useState<(ChatMessage)[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isSending, setIsSending] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [chatError, setChatError] = useState<string | null>(null);
 
     // Load documents from backend when page loads
     useEffect(() => {
@@ -21,7 +24,7 @@ export default function ChatPage() {
                 const data = await getDocuments();
                 setDocumentList(data);
             } catch(err) {
-                setError(err instanceof Error ? err.message : "failed to load documents");
+                setError("failed to load documents");
             } finally {
                 setIsLoading(false);
             }
@@ -41,7 +44,7 @@ export default function ChatPage() {
             setDocumentList(current => [...current, uploadedDocument]);
 
         } catch(err) {
-            setError(err instanceof Error ? err.message : "failed to upload the document");
+            setError("failed to upload the document");
         } finally {
             setIsUploading(false);
         }
@@ -57,7 +60,42 @@ export default function ChatPage() {
             setDocumentList(currect => 
                 currect.filter(document => document.id !== documentId));
         } catch(err) {
-            setError(err instanceof Error ? err.message : "Failed to delete the document");
+            setError("Failed to delete the document");
+        }
+    }
+
+    // Handle sending user message to backend
+    const handleSendMessage = async (content: string) => {
+        const trimmedMessage: string = content.trim();
+
+        if (!trimmedMessage || isSending) return;
+
+        const userMessage: ChatMessage = {
+            id: crypto.randomUUID(),
+            role: "user",
+            content: trimmedMessage
+        }
+
+        setConversation(current => [...current, userMessage]);
+        setIsSending(true);
+        setChatError(null);
+
+        try {
+            const response = await getChatResponse(trimmedMessage);
+
+            const aiChatResponse: ChatMessage = {
+                id: crypto.randomUUID(),
+                role: "aichatbot",
+                content: response.answer,
+                sources: response.sources
+            }
+
+            setConversation(current => [...current, aiChatResponse]);
+
+        } catch(err) {
+            setChatError("Failed to get an AI response");
+        } finally {
+            setIsSending(false);
         }
     }
 
@@ -69,7 +107,13 @@ export default function ChatPage() {
                 onUpload={handleUpload}
                 onDelete={handleDelete}
             />
-            <ChatWindow />
+
+            <ChatWindow 
+                conversation={conversation}
+                isSending={isSending}
+                chatError={chatError}
+                onSend={handleSendMessage}
+            />
         </div>
     )
 }

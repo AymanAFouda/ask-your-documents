@@ -1,34 +1,58 @@
-import type { ChatResponse, UserMessage } from "../../types/types";
+import type { ChatMessage } from "../../types/types";
 import AIChatMessage from "./AIChatMessage";
 import ChatInput from "./ChatInput";
 import UserChatMessage from "./UserChatMessage";
 
-const messages: (UserMessage | ChatResponse)[] = [];
 
-export default function ChatWindow() {
+interface ChatWindowProps {
+    conversation: ChatMessage[];
+    isSending: boolean;
+    chatError: string | null;
+    onSend: (message: string) => Promise<void>;
+}
+
+export default function ChatWindow({ conversation, isSending, chatError, onSend }: ChatWindowProps) {
     return(
         <div className="relative flex-1 min-w-0 min-h-0">
 
-            { messages.length > 0 
+            { conversation.length > 0 
                 ? (
                     <div>
                         {/* Scrollable conversation area */}
                         <div className="absolute inset-0 overflow-y-auto custom-scrollbar">
                             <div className="mx-auto w-full max-w-3xl px-6 pt-6 pb-40">
-                                {messages.map( (message, index) => {
-                                    if ( typeof message === "string") {
-                                        return (<UserChatMessage message={message} key={index} />)
-                                    } else {
-                                        return (<AIChatMessage response={message} key={index} />)
-                                    }
-                                })}
+                                {conversation.map((message) => (
+                                    message.role === "user" ? (
+                                        <UserChatMessage key={message.id} message={message}  />
+                                    ) : (
+                                        <AIChatMessage 
+                                            key={message.id}
+                                            message={message}
+                                        />
+                                    )
+                                ))}
+
+                                {isSending && (
+                                    <div className="pr-6 mb-5">
+                                        <span className="text-muted-foreground text-sm">Searching your documents...</span>
+                                    </div>
+                                )}
+                            
+                                {chatError && (
+                                    <div className="pr-6 mb-5">
+                                        <span className="text-danger text-sm">{chatError}</span>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
                         {/* Composer stays at the bottom */}
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pr-2">
                             <div className="pointer-events-auto mx-auto w-full max-w-3xl px-6 pb-4 pt-8">
-                                <ChatInput />
+                                <ChatInput
+                                    onSend={onSend}
+                                    isSending={isSending}
+                                />
                             </div>
                         </div>
                     </div>
@@ -41,7 +65,10 @@ export default function ChatWindow() {
                         </span>
 
                         <div className="pointer-events-auto mx-auto w-full px-6 py-4">
-                            <ChatInput />
+                            <ChatInput
+                                onSend={onSend}
+                                isSending={isSending}
+                            />
                         </div>
                     </div>
                 )
