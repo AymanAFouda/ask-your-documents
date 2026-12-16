@@ -3,19 +3,20 @@ import DocumentItem from "./DocumentItem";
 import { IoDocumentTextOutline } from "react-icons/io5";
 
 interface DocumentListProps {
-    documents: UploadedDocument[]
+    documentList: UploadedDocument[];
+    onDelete: (documentId: string) => Promise<void>;
 }
 
-export default function DocumentList({ documents }:DocumentListProps) {
+export default function DocumentList({ documentList, onDelete }:DocumentListProps) {
     return(
         <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto custom-scrollbar px-3 w-full">
             
-            { documents.length > 0 
+            { documentList.length > 0 
                 ? (
                     <ul className="flex flex-col gap-3 py-4">
-                        {documents.map( document => (
+                        {documentList.map( document => (
                             <li key={document.id}>
-                                <DocumentItem document={document} />
+                                <DocumentItem document={document} onDelete={onDelete} />
                             </li>
                         ))}
                     </ul>

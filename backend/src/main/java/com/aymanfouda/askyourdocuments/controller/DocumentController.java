@@ -38,7 +38,7 @@ public class DocumentController {
         return documentService.getDocumentById(id);
     }
 
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Document uploadDocument(@RequestParam("file") MultipartFile file) throws IOException { 
         return documentService.saveDocument(file);
     }

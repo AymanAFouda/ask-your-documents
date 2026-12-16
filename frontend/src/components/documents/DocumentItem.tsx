@@ -3,10 +3,11 @@ import FileIcon from "./FileIcon";
 import { FaRegCircleXmark } from "react-icons/fa6";
 
 interface DocumentItemProps {
-    document: UploadedDocument
+    document: UploadedDocument;
+    onDelete: (documentId: string) => Promise<void>;
 }
 
-export default function DocumentItem( { document }: DocumentItemProps ) {
+export default function DocumentItem( { document, onDelete }: DocumentItemProps ) {
     const statusStyles: Record<string, string> = {
         PROCESSING: `bg-status-processing 
             border-status-processing-border 
@@ -29,14 +30,23 @@ export default function DocumentItem( { document }: DocumentItemProps ) {
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                     <FileIcon contentType={document.contentType} />
-                    <span className="ml-0.5 mr-2 min-w-0 flex-1 truncate font-primary text-sm font-semibold" title={document.fileName}>
+                    <span 
+                        className="ml-0.5 mr-2 min-w-0 flex-1 truncate font-primary text-sm" 
+                        title={document.fileName}
+                    >
                         {document.fileName}
                     </span>
                 </div>
             </div>
-            <div className="shrink-0 w">
-                <FaRegCircleXmark size={24} className="cursor-pointer text-primary hover:text-danger" />
-            </div>
+            <button
+                type="button"
+                aria-label={`Delete ${document.fileName}`}
+                title="Delete document"
+                onClick={() => onDelete(document.id)}
+                className="shrink-0 cursor-pointer text-primary hover:text-danger"
+            >
+                <FaRegCircleXmark size={24} />
+            </button>
         </div>
     )
 }

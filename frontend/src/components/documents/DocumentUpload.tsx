@@ -1,13 +1,26 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent } from "react";
 import { MdOutlineFileUpload } from "react-icons/md";
 
+interface DocumentUploadProps {
+    isUploading: boolean;
+    onUpload: (file: File) => Promise<void>;
+}
 
-export default function DocumentUpload() {
+export default function DocumentUpload({ isUploading, onUpload }: DocumentUploadProps) {
     
     const fileInputRef = useRef<HTMLInputElement>(null);
-
     const handleClick = () => {
         fileInputRef.current?.click();
+    }
+
+    function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
+        const file = event.currentTarget.files?.[0];
+
+        if(file) {
+            void onUpload(file);
+        }
+
+        event.currentTarget.value = "";
     }
 
     return(
@@ -33,21 +46,27 @@ export default function DocumentUpload() {
                     .vtt
                 "
                 className="hidden"
+                onChange={handleFileChange}
+                disabled={isUploading}
             />
 
             <button
                 type="button"
                 aria-label="Upload document"
                 onClick={handleClick}
+                disabled={isUploading}
                 className="
                     flex items-center justify-center w-full p-2
-                    border-1 border-border rounded-full cursor-pointer shadow-lg
-                    bg-primary text-white
-                    transition-colors hover:bg-primary-hover
+                    border-1 border-border rounded-full cursor-pointer 
+                    bg-primary text-white transition-colors
+                    hover:bg-primary-hover disabled:bg-primary-hover
+                    disabled:cursor-wait shadow-lg
                 "
             >
-                <MdOutlineFileUpload size={28} />
-                <span className="font-semibold font-heading ml-2">Upload document</span>
+                {!isUploading && (<MdOutlineFileUpload size={28} />)}
+                <span className="font-semibold font-heading ml-2">
+                    {isUploading ? "Uploading document..." : "Upload documents"}
+                </span>
             </button>
         </div>
     )

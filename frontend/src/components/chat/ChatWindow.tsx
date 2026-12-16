@@ -35,8 +35,11 @@ export default function ChatWindow() {
                     
                 ) : (
                     
-                    <div className="mx-auto h-full w-full max-w-3xl px-6 pt-6 pb-40 flex flex-col justify-center items-center">
-                        <span className="text-muted-foreground font-bold text-xl">What would you like to ask your documents?</span>
+                    <div className="mx-auto h-full w-full max-w-3xl p-6 flex flex-col justify-center items-center">
+                        <span className="text-muted-foreground font-bold text-xl text-center">
+                            What would you like to ask your documents?
+                        </span>
+
                         <div className="pointer-events-auto mx-auto w-full px-6 py-4">
                             <ChatInput />
                         </div>
