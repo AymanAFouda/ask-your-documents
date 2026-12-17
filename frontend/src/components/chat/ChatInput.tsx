@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { FaArrowUp } from "react-icons/fa6";
 
-
 interface ChatInputProps {
     onSend: (message: string) => Promise<void>;
     isSending: boolean;
@@ -54,7 +53,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
             onSubmit={handleSubmit}
             className="
                 flex items-end gap-3 rounded-3xl border border-border
-                bg-surface px-2 py-1 shadow-[0_4px_20px_rgba(0,0,0,0.2)]
+                bg-surface px-2 py-1 shadow-[0_4px_10px_rgba(0,0,0,0.2)]
             "
         >
             <label htmlFor="user-message" className="sr-only">Ask your documents</label>

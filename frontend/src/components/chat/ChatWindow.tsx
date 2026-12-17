@@ -3,7 +3,6 @@ import AIChatMessage from "./AIChatMessage";
 import ChatInput from "./ChatInput";
 import UserChatMessage from "./UserChatMessage";
 
-
 interface ChatWindowProps {
     conversation: ChatMessage[];
     isSending: boolean;
@@ -60,7 +59,7 @@ export default function ChatWindow({ conversation, isSending, chatError, onSend 
                 ) : (
                     
                     <div className="mx-auto h-full w-full max-w-3xl p-6 flex flex-col justify-center items-center">
-                        <span className="text-muted-foreground font-bold text-xl text-center">
+                        <span className="text-muted-foreground text-3xl text-center pb-1">
                             What would you like to ask your documents?
                         </span>
 

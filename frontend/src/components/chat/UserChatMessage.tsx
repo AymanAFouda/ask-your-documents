@@ -1,6 +1,5 @@
 import type { ChatMessage } from "../../types/types";
 
-
 interface UserChatMessage {
     message: ChatMessage;
     key: string;

@@ -2,7 +2,6 @@ import type { ChatMessage } from "../../types/types";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-
 interface AIChatMessageProps {
     message: ChatMessage;
     key: string;

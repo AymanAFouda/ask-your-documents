@@ -3,6 +3,7 @@ import ChatWindow from "../components/chat/ChatWindow";
 import DocumentsPanel from "../components/documents/DocumentsPanel";
 import type { ChatMessage, UploadedDocument } from "../types/types";
 import { deleteDocument, getChatResponse, getDocuments, uploadDocument } from "../services/api";
+import { RiMenu5Line } from "react-icons/ri";
 
 
 export default function ChatPage() {
@@ -13,6 +14,9 @@ export default function ChatPage() {
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [chatError, setChatError] = useState<string | null>(null);
+
+    // Open DocumentPanel for mobile
+    const [isDocPanelOpen, setIsDocPanelOpen] = useState(false);
 
     // Load documents from backend when page loads
     useEffect(() => {
@@ -101,11 +105,44 @@ export default function ChatPage() {
 
     return(
         <div className="flex w-full">
+
+            {/* Menu button */}
+            <button 
+                type="button"
+                aria-label={isDocPanelOpen ? "Close documents panel" : "Open documents panel"}
+                aria-expanded={isDocPanelOpen}
+                aria-controls="documents-panel"
+                className="
+                    absolute top-3 left-2 p-1.5 z-[60] text-primary
+                    flex justify-center items-center rounded-full
+                    border-1 border-border bg-surface
+                    shadow-lg md:hidden
+                "
+                onClick={() => setIsDocPanelOpen((prev) => !prev)}
+            >
+                <RiMenu5Line
+                    size={24}
+                    className={`transition-transform duration-300 ease-in-out
+                        ${isDocPanelOpen ? "rotate-90" : "rotate-0"}`}
+                />
+            </button>
+
+            {/* Backdrop */}
+            {isDocPanelOpen && (
+                <button
+                    type="button"
+                    aria-label="Close documents panel"
+                    className="fixed inset-0 z-40 bg-black/40 md:hidden"
+                    onClick={() => setIsDocPanelOpen(false)}
+                />
+            )}
+
             <DocumentsPanel
                 documentList={documentList}
                 isUploading={isUploading}
                 onUpload={handleUpload}
                 onDelete={handleDelete}
+                isDocPanelOpen={isDocPanelOpen}
             />
 
             <ChatWindow 

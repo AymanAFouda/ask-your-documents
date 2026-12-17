@@ -7,14 +7,28 @@ interface DocumentsPanelProps {
     isUploading: boolean;
     onUpload: (file: File) => Promise<void>;
     onDelete: (documentId: string) => Promise<void>;
+    isDocPanelOpen: boolean;
 }
 
-export default function DocumentsPanel({ documentList, isUploading, onUpload, onDelete }: DocumentsPanelProps) {
+export default function DocumentsPanel({ documentList, isUploading, onUpload, onDelete, isDocPanelOpen }: DocumentsPanelProps) {
     return(
-        <aside className="flex flex-col shrink-0 border-r-1 border-border w-60 lg:w-85">
-            <DocumentList 
-                documentList={documentList} 
-                onDelete={onDelete} 
+        <aside
+            id="documents-panel"
+            aria-label="Documents panel"
+            className={`
+                fixed inset-y-0 left-0 z-50
+                flex flex-col h-dvh min-h-0 w-85 max-w-[80vw]
+                border-r-1 border-border bg-surface shadow-xl
+                transition-transform duration-300 ease-in-out
+                ${isDocPanelOpen ? "translate-x-0" : "-translate-x-full"}
+
+                md:static md:h-auto md:w-60 md:max-w-none
+                md:translate-x-0 md:shadow-none lg:w-85
+            `}
+        >
+            <DocumentList
+                documentList={documentList}
+                onDelete={onDelete}
             />
 
             <DocumentUpload
