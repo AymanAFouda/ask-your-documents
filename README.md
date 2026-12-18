@@ -137,6 +137,7 @@ ask-your-documents/
 │   │   ├── pages/
 │   │   ├── services/
 │   │   ├── types/
+│   │   ├── styles/
 │   │   ├── App.tsx
 │   │   └── main.tsx
 │   ├── package.json
@@ -218,10 +219,10 @@ Install dependencies:
 npm install
 ```
 
-Configure the backend API base URL using the environment variable expected by the frontend API service. For example, if using `VITE_API_BASE_URL`:
+Open src/services/api.ts and configure the API_BASE_URL variable to point to your backend server:
 
-```env
-VITE_API_BASE_URL=http://localhost:8080
+```
+const API_BASE_URL = "http://localhost:8080";
 ```
 
 Start the Vite development server:
@@ -252,6 +253,7 @@ The primary goal of this project is to develop a practical document question-ans
 - Prompt engineering and grounded answer generation
 - Local AI inference
 - Backend API development
+- Frontend development with React and TypeScript
 - Full-stack application development
 
 ---
