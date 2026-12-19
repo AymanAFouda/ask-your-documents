@@ -18,7 +18,7 @@ export default function AIChatMessage({ message, key }: AIChatMessageProps) {
                 <ol className="ml-3">
                     {message.sources?.map((source, index) => (
                         <li key={index} className="block my-2 text-foreground tracking-wide">
-                            {`• §${source.sourceNumber} — ${source.fileName}}`}
+                            {`• §${source.sourceNumber} — ${source.fileName}`}
                             {source.pageNumbers && ` • Page ${source.pageNumbers.join(", ")}`}
                         </li>
                     ))}
