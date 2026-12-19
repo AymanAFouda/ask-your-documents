@@ -50,19 +50,20 @@ public class RagService {
     public ChatRagResponse getChatResponse(String message) {
         
         // Retrieve relevant document chunks
-        // TODO: Experiment with topK and similarityThreshold to improve retrieval quality
         SearchRequest searchRequest = SearchRequest.builder()
             .query(message)
             .topK(5)
             .similarityThreshold(0.5)
             .build();
 
-        List<org.springframework.ai.document.Document> retrievedChunks = vectorStore.similaritySearch(searchRequest);
+        List<org.springframework.ai.document.Document> retrievedChunks = vectorStore
+            .similaritySearch(searchRequest);
 
         // Return early when no relevant chunks are found
         if (retrievedChunks.isEmpty()) {
             return new ChatRagResponse(
-                "I couldn't find relevant information in the uploaded documents.",
+                "I couldn't find enough relevant information in your uploaded documents to answer this question." 
+                    + " Try rephrasing your question or uploading a document that covers this topic.",
                 List.of()
             );
         }

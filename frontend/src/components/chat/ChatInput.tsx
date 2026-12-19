@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { ChangeEvent, SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent, KeyboardEvent } from "react";
 import { FaArrowUp } from "react-icons/fa6";
 
 interface ChatInputProps {
@@ -48,6 +48,18 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
         await onSend(trimmedMessage);
     }
 
+    // Handle Pressing "enter" to submit user message
+    const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+        ) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+        }
+    };
+
     return(
         <form
             onSubmit={handleSubmit}
@@ -62,6 +74,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
                 id="user-message"
                 value={message}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 placeholder="Ask your documents..."
                 rows={1}
                 className="

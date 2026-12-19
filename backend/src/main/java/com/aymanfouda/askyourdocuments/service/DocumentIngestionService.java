@@ -43,7 +43,7 @@ public class DocumentIngestionService {
                 .files(resource)
                 .chunkerOptions(
                     HybridChunkerOptions.builder()
-                        .maxTokens(768)
+                        .maxTokens(1024)
                         .tokenizer("Qwen/Qwen3-Embedding-0.6B")
                         .mergePeers(true)
                         .build()
