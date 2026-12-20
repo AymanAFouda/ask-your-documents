@@ -12,20 +12,10 @@
 	<artifactId>ask-your-documents-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Ask Your Documents Backend</name>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<description>
+		An AI-powered document question-answering application using
+		Retrieval-Augmented Generation and locally hosted language models.
+	</description>
 	<properties>
 		<java.version>25</java.version>
 		<spring-ai.version>2.1.0</spring-ai.version>

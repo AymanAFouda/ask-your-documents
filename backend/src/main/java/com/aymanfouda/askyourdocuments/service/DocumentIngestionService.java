@@ -8,7 +8,7 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
 
@@ -16,7 +16,7 @@ import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
 import io.arconia.ai.document.docling.DoclingDocumentReader;
 
-@Component 
+@Service
 public class DocumentIngestionService {
 
     private final VectorStore vectorStore;
@@ -84,7 +84,7 @@ public class DocumentIngestionService {
 
     public void deleteIngestedDocument(UUID id) {
         Filter.Expression filter = new FilterExpressionBuilder()
-            .eq("document_id", id)
+            .eq("document_id", id.toString())
             .build();
         
         vectorStore.delete(filter);
