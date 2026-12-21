@@ -49,6 +49,11 @@
    --color-status-processing-border: #DED7AF;
    --color-status-processing-border-hover: #CFC38B;
 
+   --color-status-failed: #F4E4E2;
+   --color-status-failed-hover: #EDD4D1;
+   --color-status-failed-border: #DDB2AD;
+   --color-status-failed-border-hover: #D29B94;
+
    /* ========================================
       Typography
    ======================================== */
