@@ -20,11 +20,13 @@ export interface SourceReference {
     pageNumbers: number[];
 }
 
+export type DocumentStatus = "PROCESSING" | "READY" | "FAILED";
+
 export interface UploadedDocument {
     id: string;
     fileName: string;
     filePath: string;
     contentType: string;
-    status?: "PROCESSING" | "READY";
+    status: DocumentStatus;
     uploadedAt: string;
 };
