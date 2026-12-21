@@ -1,4 +1,4 @@
-export type MessageRole = "user" | "aichatbot"
+export type MessageRole = "user" | "aichatbot";
 
 export type ChatMessage = {
     id: string;
@@ -29,4 +29,4 @@ export interface UploadedDocument {
     contentType: string;
     status: DocumentStatus;
     uploadedAt: string;
-};
+}

@@ -17,8 +17,13 @@ export default function DocumentItem( { document, onDelete }: DocumentItemProps 
         READY: `bg-status-ready 
             border-status-ready-border
             hover:bg-status-ready-hover 
-            hover:border-status-ready-border-hover`
-    }
+            hover:border-status-ready-border-hover`,
+        
+        FAILED: `bg-status-failed 
+            border-status-failed-border
+            hover:bg-status-failed-hover 
+            hover:border-status-failed-border-hover`
+    };
 
     return(
         <div 
@@ -30,20 +35,28 @@ export default function DocumentItem( { document, onDelete }: DocumentItemProps 
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                     <FileIcon contentType={document.contentType} />
-                    <span 
-                        className="ml-0.5 mr-2 min-w-0 flex-1 truncate font-primary text-sm" 
+
+                    {/* Document name */}
+                    <span
+                        className="ml-0.5 mr-2 min-w-0 flex-1 truncate font-primary text-sm"
                         title={document.fileName}
                     >
                         {document.fileName}
                     </span>
                 </div>
             </div>
+
+            {/* Delete button */}
             <button
                 type="button"
                 aria-label={`Delete ${document.fileName}`}
+                disabled={document.status === "PROCESSING"}
                 title="Delete document"
                 onClick={() => onDelete(document.id)}
-                className="shrink-0 cursor-pointer text-primary hover:text-danger"
+                className="
+                    shrink-0 cursor-pointer text-primary hover:text-danger
+                    disabled:cursor-not-allowed disabled:text-muted-foreground
+                "
             >
                 <FaRegCircleXmark size={24} />
             </button>

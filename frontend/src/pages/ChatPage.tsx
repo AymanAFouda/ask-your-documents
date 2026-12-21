@@ -37,6 +37,51 @@ export default function ChatPage() {
         fetchDocuments();
     }, []);
 
+    // Check whether any documents are still being processed.
+    const hasProcessingDocuments: boolean = documentList.some(
+        document => document.status === "PROCESSING"
+    );
+
+    useEffect(() => {
+        // Only poll the backend when at least one document is processing
+        if(!hasProcessingDocuments) return;
+
+        let timeoutId: number;
+        let isActive = true;
+
+        // Fetch the latest document list to update processing statuses
+        const pollDocumentStatus = async () => {
+            try {
+                const documents = await getDocuments();
+
+                // Update the document list only if the effect is still active
+                if (isActive) {
+                    setDocumentList(documents);
+                }
+            } catch(err) {
+                console.error("Failed to refresh document statuses:", err);
+            } finally {
+                // Schedule the next poll if the effect is still active
+                if (isActive) {
+                    timeoutId = window.setTimeout(
+                        pollDocumentStatus,
+                        3000
+                    )
+                }
+            }
+        };
+
+        // Start polling after three seconds
+        timeoutId = window.setTimeout(pollDocumentStatus, 3000);
+
+        // Clean up the timeout when the effect runs again or the component unmounts.
+        return () => {
+            isActive = false;
+            window.clearTimeout(timeoutId);
+        };
+
+    }, [hasProcessingDocuments]);
+
     // Handle file uploads
     const handleUpload = async (file: File) => {
         try {
@@ -52,7 +97,7 @@ export default function ChatPage() {
         } finally {
             setIsUploading(false);
         }
-    }
+    };
 
     // Handle deleting files
     const handleDelete = async (documentId: string) => {
@@ -66,7 +111,7 @@ export default function ChatPage() {
         } catch(err) {
             setError("Failed to delete the document");
         }
-    }
+    };
 
     // Handle sending user message to backend
     const handleSendMessage = async (content: string) => {
@@ -101,7 +146,7 @@ export default function ChatPage() {
         } finally {
             setIsSending(false);
         }
-    }
+    };
 
     return(
         <div className="flex w-full">

@@ -11,7 +11,7 @@ export default function DocumentUpload({ isUploading, onUpload }: DocumentUpload
     const fileInputRef = useRef<HTMLInputElement>(null);
     const handleClick = () => {
         fileInputRef.current?.click();
-    }
+    };
 
     function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
         const file = event.currentTarget.files?.[0];
@@ -21,7 +21,7 @@ export default function DocumentUpload({ isUploading, onUpload }: DocumentUpload
         }
 
         event.currentTarget.value = "";
-    }
+    };
 
     return(
         <div className="shrink-0 border-t-1 border-border py-2 px-3 w-full">
@@ -65,7 +65,7 @@ export default function DocumentUpload({ isUploading, onUpload }: DocumentUpload
             >
                 {!isUploading && (<MdOutlineFileUpload size={28} />)}
                 <span className="font-semibold font-heading ml-2">
-                    {isUploading ? "Uploading document..." : "Upload documents"}
+                    {isUploading ? "Uploading..." : "Upload documents"}
                 </span>
             </button>
         </div>

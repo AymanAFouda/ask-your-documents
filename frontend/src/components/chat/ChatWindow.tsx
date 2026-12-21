@@ -33,13 +33,13 @@ export default function ChatWindow({ conversation, isSending, chatError, onSend 
 
                                 {isSending && (
                                     <div className="pr-6 mb-5">
-                                        <span className="text-muted-foreground text-sm">Searching your documents...</span>
+                                        <span className="text-muted-foreground font-bold">Searching your documents...</span>
                                     </div>
                                 )}
                             
                                 {chatError && (
                                     <div className="pr-6 mb-5">
-                                        <span className="text-danger text-sm">{chatError}</span>
+                                        <span className="text-danger font-bold">{chatError}</span>
                                     </div>
                                 )}
                             </div>

@@ -46,7 +46,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
         }
 
         await onSend(trimmedMessage);
-    }
+    };
 
     // Handle Pressing "enter" to submit user message
     const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
