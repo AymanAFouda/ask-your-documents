@@ -5,27 +5,33 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
+import com.aymanfouda.askyourdocuments.service.DocumentIngestionJobService;
 import com.aymanfouda.askyourdocuments.service.DocumentService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentController {
 
     private DocumentService documentService;
+    private DocumentIngestionJobService documentIngestionJobService;
 
-    public DocumentController(DocumentService documentService) {
+    public DocumentController(
+        DocumentService documentService,
+        DocumentIngestionJobService documentIngestionJobService
+    ) {
         this.documentService = documentService;
+        this.documentIngestionJobService = documentIngestionJobService;
     }
 
     @GetMapping
@@ -39,8 +45,16 @@ public class DocumentController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Document uploadDocument(@RequestParam("file") MultipartFile file) throws IOException { 
-        return documentService.saveDocument(file);
+    public ResponseEntity<Document> uploadDocument(@RequestParam("file") MultipartFile file) throws IOException {
+
+        // Save the file and create its database record
+        Document document = documentService.saveDocument(file);
+
+        // Schedule backend ingestion
+        documentIngestionJobService.ingestDocument(document.getId());
+
+        // Return without waiting for ingestion
+        return ResponseEntity.accepted().body(document);
     }
 
     @DeleteMapping("/{id}")

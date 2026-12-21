@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
+import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
 import com.aymanfouda.askyourdocuments.repository.DocumentRepository;
 
 @Service 
@@ -44,6 +45,12 @@ public class DocumentService {
             .orElseThrow(() -> new RuntimeException("Could not find document with id: " + id));
     }
 
+    public void updateDocumentStatus(UUID documentId, DocumentStatus status) {
+        Document document = getDocumentById(documentId);
+        document.setStatus(status);
+        documentRepository.save(document);
+    }
+
     @Transactional
     public Document saveDocument(MultipartFile file) throws IOException {
 
@@ -53,7 +60,10 @@ public class DocumentService {
         }
 
         // Generate a unique file name
-        String originalFileName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "document";
+        String originalFileName = file.getOriginalFilename() != null
+            ? file.getOriginalFilename()
+            : "document";
+
         String extension = originalFileName.substring(originalFileName.lastIndexOf("."));
         String storedFileName = UUID.randomUUID() + extension;
 
@@ -67,15 +77,13 @@ public class DocumentService {
         }
 
         // Save document in database
-        String contentType = file.getContentType();
-        String savedFilePath = filePath.toString();
-        Document document = new Document(originalFileName, savedFilePath, contentType);
+        Document document = new Document(
+            originalFileName,
+            filePath.toString(),
+            file.getContentType()
+        );
 
-        Document savedDocument = documentRepository.save(document);
-
-        // Send document for ingestion
-        documentIngestionService.ingestDocument(savedDocument);
-        return savedDocument;
+        return documentRepository.save(document);
     }
 
     @Transactional
