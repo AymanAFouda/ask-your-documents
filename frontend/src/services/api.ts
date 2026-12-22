@@ -43,15 +43,23 @@ export async function deleteDocument(id: string): Promise<void> {
     }
 }
 
-export async function getChatResponse(message: string): Promise<ChatResponse> {
-    const params = new URLSearchParams({ message });
-    const response = await fetch(`${API_BASE_URL}/chat?${params.toString()}`);
+export async function getChatResponse(
+    conversationId: string | null,
+    message: string
+): Promise<ChatResponse> {
+
+    const response = await fetch(`${API_BASE_URL}/chat`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({conversationId, message})
+    });
 
     if (!response.ok) {
         const errorMessage = await response.text();
         throw new Error(errorMessage || 'Failed to send user message');
     }
 
-    const data: ChatResponse = await response.json();
-    return data;
+    return response.json();
 }

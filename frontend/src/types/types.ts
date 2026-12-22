@@ -7,7 +7,13 @@ export type ChatMessage = {
     sources?: SourceReference[];
 }
 
+export interface ChatRequest {
+    conversationId: string | null;
+    message: string;
+}
+
 export interface ChatResponse {
+    conversationId: string;
     answer: string;
     sources?: SourceReference[];
 }

@@ -7,6 +7,7 @@ import { RiMenu5Line } from "react-icons/ri";
 
 
 export default function ChatPage() {
+    const [conversationId, setConversationId] = useState<string | null>(null);
     const [documentList, setDocumentList] = useState<UploadedDocument[]>([]);
     const [conversation, setConversation] = useState<(ChatMessage)[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -130,7 +131,12 @@ export default function ChatPage() {
         setChatError(null);
 
         try {
-            const response = await getChatResponse(trimmedMessage);
+            const response = await getChatResponse(
+                conversationId,
+                trimmedMessage
+            );
+
+            setConversationId(response.conversationId);
 
             const aiChatResponse: ChatMessage = {
                 id: crypto.randomUUID(),
