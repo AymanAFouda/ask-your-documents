@@ -8,22 +8,16 @@ import org.springframework.stereotype.Service;
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class DocumentIngestionJobService {
 
-    private DocumentService documentService;
-    private DocumentIngestionService documentIngestionService;
-
-    public DocumentIngestionJobService(
-        DocumentService documentService, 
-        DocumentIngestionService documentIngestionService
-    ) {
-        this.documentService = documentService;
-        this.documentIngestionService = documentIngestionService;
-    }
+    private final DocumentService documentService;
+    private final DocumentIngestionService documentIngestionService;
 
     @Async("documentIngestionExecutor")
     public void ingestDocument(UUID documentId) {

@@ -15,17 +15,14 @@ import com.aymanfouda.askyourdocuments.entity.Document;
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
 import io.arconia.ai.document.docling.DoclingDocumentReader;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class DocumentIngestionService {
 
     private final VectorStore vectorStore;
     private final DoclingServeApi doclingServeApi;
-
-    public DocumentIngestionService(VectorStore vectorStore, DoclingServeApi doclingServeApi) {
-        this.vectorStore = vectorStore;
-        this.doclingServeApi = doclingServeApi;
-    }
 
     public void ingestDocument(Document savedDocument) {
         

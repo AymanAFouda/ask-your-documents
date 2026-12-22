@@ -19,22 +19,17 @@ import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
 import com.aymanfouda.askyourdocuments.repository.DocumentRepository;
 
-@Service 
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
 public class DocumentService {
 
     @Value("${upload.dir}")
     private String uploadDir;
 
-    private DocumentRepository documentRepository;
-    private DocumentIngestionService documentIngestionService;
-
-    public DocumentService(
-        DocumentIngestionService documentIngestionService, 
-        DocumentRepository documentRepository
-    ) {
-        this.documentIngestionService = documentIngestionService;
-        this.documentRepository = documentRepository;
-    }
+    private final DocumentRepository documentRepository;
+    private final DocumentIngestionService documentIngestionService;
 
     public List<Document> getAllDocuments() {
         return documentRepository.findAll();

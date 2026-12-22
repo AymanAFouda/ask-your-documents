@@ -14,6 +14,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.service.DocumentIngestionJobService;
 import com.aymanfouda.askyourdocuments.service.DocumentService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,18 +24,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/documents")
+@RequiredArgsConstructor
 public class DocumentController {
 
-    private DocumentService documentService;
-    private DocumentIngestionJobService documentIngestionJobService;
-
-    public DocumentController(
-        DocumentService documentService,
-        DocumentIngestionJobService documentIngestionJobService
-    ) {
-        this.documentService = documentService;
-        this.documentIngestionJobService = documentIngestionJobService;
-    }
+    private final DocumentService documentService;
+    private final DocumentIngestionJobService documentIngestionJobService;
 
     @GetMapping
     public List<Document> getAllDocuments() {
