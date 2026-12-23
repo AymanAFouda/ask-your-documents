@@ -4,6 +4,7 @@ import DocumentsPanel from "../components/documents/DocumentsPanel";
 import type { ChatMessage, UploadedDocument } from "../types/types";
 import { deleteDocument, getChatResponse, getDocuments, uploadDocument } from "../services/api";
 import { RiMenu5Line } from "react-icons/ri";
+import { toast } from "sonner";
 
 
 export default function ChatPage() {
@@ -13,7 +14,6 @@ export default function ChatPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [isSending, setIsSending] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [chatError, setChatError] = useState<string | null>(null);
 
     // Open DocumentPanel for mobile
@@ -24,12 +24,15 @@ export default function ChatPage() {
         const fetchDocuments = async () => {
             try {
                 setIsLoading(true);
-                setError(null);
 
                 const data = await getDocuments();
                 setDocumentList(data);
             } catch(err) {
-                setError("failed to load documents");
+                toast.error("Failed to load documents", {
+                    description: err instanceof Error
+                        ? err.message
+                        : "An unexpected error occurred."
+                });
             } finally {
                 setIsLoading(false);
             }
@@ -87,14 +90,21 @@ export default function ChatPage() {
     const handleUpload = async (file: File) => {
         try {
             setIsUploading(true);
-            setError(null);
 
             const uploadedDocument: UploadedDocument = await uploadDocument(file);
 
             setDocumentList(current => [...current, uploadedDocument]);
 
+            toast.success("Document uploaded", {
+                description: `${uploadedDocument.fileName} is being processed.`
+            });
+
         } catch(err) {
-            setError("failed to upload the document");
+            toast.error("Upload failed", {
+                description: err instanceof Error
+                    ? err.message
+                    : "Failed to upload document."
+            });
         } finally {
             setIsUploading(false);
         }
@@ -103,14 +113,19 @@ export default function ChatPage() {
     // Handle deleting files
     const handleDelete = async (documentId: string) => {
         try {
-            setError(null)
-
             await deleteDocument(documentId);
 
             setDocumentList(currect => 
                 currect.filter(document => document.id !== documentId));
+
+            toast.success("Document deleted");
+
         } catch(err) {
-            setError("Failed to delete the document");
+            toast.error("Failed to delete document", {
+                description: err instanceof Error
+                    ? err.message
+                    : "An unexpected error occurred."
+            });
         }
     };
 
@@ -148,7 +163,11 @@ export default function ChatPage() {
             setConversation(current => [...current, aiChatResponse]);
 
         } catch(err) {
-            setChatError("Failed to get an AI response");
+            toast.error("Failed to get AI response", {
+                description: err instanceof Error
+                    ? err.message
+                    : "An unexpected error occurred."
+            });
         } finally {
             setIsSending(false);
         }
