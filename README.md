@@ -2,9 +2,11 @@
 
 **Ask Your Documents** is a full-stack, AI-powered document question-answering application that allows users to upload documents, search their content, and ask questions using natural language.
 
-The application uses **Retrieval-Augmented Generation (RAG)** to retrieve relevant information from uploaded documents and generate answers grounded in their content. It combines Spring Boot, Spring AI, PostgreSQL with PGVector, and locally hosted language models through Ollama.
+The application uses **Retrieval-Augmented Generation (RAG)** to retrieve relevant information from uploaded documents and generate answers grounded in their content. It also supports conversational interactions, allowing users to ask follow-up questions while maintaining context from previous messages.
 
-The project is being developed as a practical exploration of document processing, semantic retrieval, and local LLM integration.
+It combines Spring Boot, Spring AI, PostgreSQL with PGVector, and locally hosted language models through Ollama.
+
+The project is being developed as a practical exploration of document processing, semantic retrieval, conversational RAG, and local LLM integration.
 
 ## Features
 
@@ -17,27 +19,39 @@ The project is being developed as a practical exploration of document processing
 ### Document Processing and Ingestion
 - Extract document content and structure using **Docling**.
 - Process documents through Docling Serve.
+- Perform document ingestion asynchronously in the background, allowing upload requests to return without waiting for processing to finish.
 - Use **Hybrid Chunking** to divide documents into meaningful, structurally aware chunks.
 - Preserve relevant document metadata, including filenames, document identifiers, chunk indices, and page numbers when available.
 - Generate vector embeddings for document chunks.
+- Track document processing status through `PROCESSING`, `READY`, and `FAILED` states.
 
 ### Retrieval-Augmented Generation
 - Store document chunks and embeddings in PostgreSQL using **PGVector**.
 - Perform semantic similarity searches to retrieve relevant document content.
 - Use retrieved document excerpts as context for answer generation.
-- Generate responses grounded in the uploaded documents.
+- Generate responses grounded exclusively in the uploaded documents.
 - Include inline source citations and associated source references, with page information when available.
+- Filter and validate generated citations to ensure they correspond to retrieved sources.
+
+### Conversational RAG
+- Maintain persistent conversation history using the Spring AI Session API and PostgreSQL.
+- Support follow-up questions using previous conversation context.
+- Contextualize ambiguous questions into standalone retrieval queries using `CompressionQueryTransformer`.
+- Include relevant conversation history when generating responses.
+- Keep retrieved document excerpts as the authoritative evidence for factual answers.
+- Associate source metadata with AI responses for displaying citations.
 
 ### AI-Powered Chat
 - Ask natural-language questions about uploaded documents.
 - Display AI-generated answers with Markdown formatting.
 - View the sources used to generate each response.
-- Run the language model locally through Ollama.
+- Run language models locally through Ollama.
 
 ### User Interface
 - React-based chat interface.
 - Document management panel with upload and deletion controls.
 - Responsive layout with a slide-in document panel on smaller screens.
+- Document processing status indicators.
 - Loading and error states for document operations and chat requests.
 
 ## Technology Stack
@@ -48,9 +62,11 @@ The project is being developed as a practical exploration of document processing
 |---|---|
 | Java | Programming language |
 | Spring Boot | Backend application framework |
-| Spring AI | LLM and vector database integration |
+| Spring AI | LLM, RAG, and session integration |
+| Spring AI RAG | Query contextualization and retrieval components |
+| Spring AI Session API | Conversation history and session management |
 | Spring Data JPA | Relational database access |
-| PostgreSQL | Relational database |
+| PostgreSQL | Relational database and session storage |
 | PGVector | Vector storage and similarity search |
 | Docling | Document parsing and content extraction |
 | Docling Serve | Document processing service |
@@ -75,37 +91,44 @@ The application currently uses locally hosted models through Ollama:
 
 | Model | Purpose |
 |---|---|
-| `qwen3.5:4b` | Language model for generating answers |
+| `qwen3.5:4b` | Language model for query contextualization and answer generation |
 | `qwen3-embedding:0.6b` | Embedding generation for semantic retrieval |
 
 Running the models locally allows the application to perform inference without relying on an externally hosted LLM API.
 
 ## How It Works
 
-The application follows a Retrieval-Augmented Generation (RAG) workflow consisting of two main processes: document ingestion and question answering.
+The application follows a Retrieval-Augmented Generation (RAG) workflow consisting of two main processes: document ingestion and conversational question answering.
 
 ### 1. Document Ingestion
 
 When a user uploads a document, the following steps take place:
 
 1. **Document Upload:** The original document is uploaded and its metadata is stored in PostgreSQL.
-2. **Content Extraction:** Docling processes the document and extracts its content and structural information.
-3. **Document Chunking:** The extracted content is divided into smaller, meaningful chunks using Docling's Hybrid Chunker.
-4. **Metadata Association:** Each chunk is associated with its original document identifier and relevant metadata, including page information when available.
-5. **Embedding Generation:** The embedding model converts each chunk into a vector representation.
-6. **Vector Storage:** The chunks, embeddings, and associated metadata are stored in PGVector.
+2. **Immediate Response:** The backend returns an HTTP `202 Accepted` response after saving the document, without waiting for ingestion to finish.
+3. **Background Processing:** A dedicated background task handles the document ingestion independently of the upload request.
+4. **Content Extraction:** Docling processes the document and extracts its content and structural information.
+5. **Document Chunking:** The extracted content is divided into smaller, meaningful chunks using Docling's Hybrid Chunker.
+6. **Metadata Association:** Each chunk is associated with its original document identifier and relevant metadata, including page information when available.
+7. **Embedding Generation:** The embedding model converts each chunk into a vector representation.
+8. **Vector Storage:** The chunks, embeddings, and associated metadata are stored in PGVector.
+9. **Status Update:** The document status is updated to `READY` when ingestion succeeds or `FAILED` when processing encounters an error.
 
-### 2. Question Answering
+### 2. Conversational Question Answering
 
 When a user submits a question, the following steps take place:
 
-1. **User Query:** The question is sent to the Spring Boot backend.
-2. **Semantic Retrieval:** The query is used to search PGVector for relevant document chunks based on vector similarity.
-3. **Context Preparation:** The retrieved chunks are assembled into context for the language model.
-4. **Prompt Construction:** The question and retrieved context are provided to the language model with instructions to ground its response in the supplied document excerpts.
-5. **Response Generation:** Ollama generates an answer using the retrieved context.
-6. **Source Association:** The response's inline citations are matched to the retrieved chunks, and the corresponding source metadata is prepared.
-7. **Response Delivery:** The answer and source references are returned to the frontend for display.
+1. **Conversation Identification:** The request includes a conversation identifier. A new conversation session is created when the user starts a new conversation.
+2. **Conversation History Retrieval:** Previous messages are retrieved from the persistent conversation history.
+3. **Query Contextualization:** The current question and conversation history are passed to `CompressionQueryTransformer` to generate a standalone retrieval query when contextualization is needed.
+4. **Semantic Retrieval:** The contextualized query is used to search PGVector for relevant document chunks based on vector similarity.
+5. **Context Preparation:** The retrieved document excerpts and relevant conversation history are assembled into a prompt for the language model.
+6. **Response Generation:** Ollama generates an answer using the retrieved document excerpts as its factual evidence. Conversation history provides context for understanding follow-up questions.
+7. **Citation Processing:** Generated citations are validated, invalid references are removed, and valid source numbers are renumbered.
+8. **Conversation Persistence:** The original user message, final AI response, and associated source metadata are saved to the conversation history.
+9. **Response Delivery:** The answer, conversation identifier, and source references are returned to the frontend.
+
+The application uses conversation history to understand the context of questions, but previous AI responses are not treated as authoritative evidence. Factual answers must remain grounded in the currently retrieved document excerpts.
 
 ## Document Deletion
 
@@ -126,6 +149,7 @@ ask-your-documents/
 │   │   └── main/
 │   │       ├── java/
 │   │       └── resources/
+│   │           └── prompts/
 │   └── pom.xml
 │
 ├── frontend/
@@ -153,7 +177,7 @@ ask-your-documents/
 
 Make sure the following software and services are available:
 
-- Java 17 or later
+- Java 25
 - Maven
 - Node.js and npm
 - PostgreSQL with the PGVector extension
@@ -169,6 +193,8 @@ CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
 Configure the database connection and credentials in the backend configuration.
+
+Spring AI Session JDBC also uses PostgreSQL to persist conversation sessions and their associated messages. The session schema can be initialized through the application's configuration.
 
 ### 2. Set Up Ollama
 
@@ -219,9 +245,9 @@ Install dependencies:
 npm install
 ```
 
-Open src/services/api.ts and configure the API_BASE_URL variable to point to your backend server:
+Open `src/services/api.ts` and configure the `API_BASE_URL` variable to point to your backend server:
 
-```
+```typescript
 const API_BASE_URL = "http://localhost:8080";
 ```
 
@@ -237,8 +263,10 @@ The frontend will be available at the local development URL displayed by Vite.
 
 The project is still under active development. Some capabilities are not yet implemented:
 
-- Persistent conversation history and multi-turn conversational memory.
-- Additional retrieval improvements, such as reranking and more advanced retrieval strategies.
+- Advanced retrieval improvements, such as hybrid search, reranking, and query expansion.
+- Conversation listing and restoration through the user interface.
+- More advanced conversation context management for long conversations.
+- Persistent recovery and retry mechanisms for interrupted background ingestion jobs.
 - Further UI and user experience improvements.
 
 ## Project Goals
@@ -247,6 +275,8 @@ The primary goal of this project is to develop a practical document question-ans
 
 - Large Language Models (LLMs)
 - Retrieval-Augmented Generation (RAG)
+- Conversational RAG and session management
+- Query contextualization
 - Vector embeddings and semantic search
 - Document parsing and structural chunking
 - Vector databases and similarity retrieval
