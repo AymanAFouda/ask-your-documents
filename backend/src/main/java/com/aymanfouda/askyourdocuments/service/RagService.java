@@ -66,12 +66,12 @@ public class RagService {
 
     public ChatRagResponse getChatResponse(String conversationId, String message) {
 
+        // Find the existing conversation or create a new one
         Session session;
-
-        // Create new session if needed
+        
         if(conversationId == null || conversationId.isBlank()) {
 
-            // Create session title
+            // Use the initial message as the conversation title
             String title = message.length() > 60
                 ? message.substring(0, 60) + "..."
                 : message;
@@ -88,10 +88,10 @@ public class RagService {
 
         String sessionId = session.id();
 
-        // Retrieve previous messages from the conversation
+        // Load the conversation history to provide context for follow-up questions and answer generation
         List<Message> history = sessionService.getActiveMessages(sessionId);
         
-        // Transform the current question into a standalone retrieval query
+        // Convert follow-up questions into standalone queries before document retrieval
         String retrievalQuery = message;
         
         if (!history.isEmpty()) {
@@ -103,9 +103,14 @@ public class RagService {
             retrievalQuery = queryTransformer.transform(query).text();
         }
 
-        // Retrieve relevant document chunks
+        // Add Qwen3's retrieval-specific instruction to guide query embedding
+        String instruction = "Given a user question, retrieve relevant passages from the" + 
+            "provided documents that directly answer the question";
+        String formattedQuery = "Instruct: " + instruction + "\nQuery: " + retrievalQuery;
+        
+        // Retrieve the most relevant document chunks using vector similarity search
         SearchRequest searchRequest = SearchRequest.builder()
-            .query(retrievalQuery)
+            .query(formattedQuery)
             .topK(8)
             .similarityThreshold(0.4)
             .build();
@@ -113,7 +118,7 @@ public class RagService {
         List<org.springframework.ai.document.Document> retrievedChunks = vectorStore
             .similaritySearch(searchRequest);
 
-        // Return early when no relevant chunks are found
+        // Skip LLM generation when no chunks satisfy the retrieval criteria
         if (retrievedChunks.isEmpty()) {
             String fallbackAnswer = "I couldn't find enough relevant information in your uploaded documents to answer this question." 
                 + " Try rephrasing your question or uploading a document that covers this topic.";
@@ -127,7 +132,7 @@ public class RagService {
             );
         }
 
-        // Collect metadata and build the context for each retrieved chunk
+        // Build the LLM context and collect metadata for the retrieved chunks
         List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
         StringBuilder context = new StringBuilder();
 
@@ -143,7 +148,7 @@ public class RagService {
             List<Integer> pageNumbers = (List<Integer>) metadata.get("page_numbers");
             String text = chunk.getText();
 
-            // Add the chunk's content to the AI context
+            // Include the source content and its identifier in the context provided to the LLM
             context.append("""
                 ===== SOURCE %d =====
 
@@ -158,7 +163,7 @@ public class RagService {
 
                 """.formatted(sourceNumber, sourceNumber, fileName, text));
 
-            // Store the metadata associated with the retrieved chunk
+            // Keep the original source metadata for citation mapping after answer generation
             sourcesMetadata.add(new SourceReferenceMetadata(
                 sourceNumber,
                 documentId,
@@ -168,7 +173,7 @@ public class RagService {
             ));
         }
 
-        // Construct the user message containing the question and retrieved context
+        // Combine the original user question with the retrieved excerpts
         String userPrompt = """
             Question:
             %s
@@ -178,7 +183,7 @@ public class RagService {
             %s
             """.formatted(message, context);
 
-        // Combine the system instructions, user message, and conversation history into a single prompt
+        // Build the prompt with the system instructions, conversation history, and current request
         List<Message> promptMessages = new ArrayList<>();
 
         promptMessages.add(new SystemMessage(systemPrompt));
@@ -187,13 +192,13 @@ public class RagService {
 
         Prompt prompt = new Prompt(promptMessages);
 
-        // Generate an answer
+        // Generate the response using the retrieved document context
         String answer = chatClient
             .prompt(prompt)
             .call()
             .content();
 
-        // Map original source numbers to new citation numbers based on their first appearance 
+        // Renumber citations according to the order in which sources first appear in the answer 
         Map<Integer, Integer> citationMap = new LinkedHashMap<>();
 
         Matcher matcher = CITATION_PATTERN.matcher(answer);
@@ -240,7 +245,7 @@ public class RagService {
 
         matcher.appendTail(updatedAnswer);
 
-        // Build a filtered source list containing only the chunks cited by the AI
+        // Include only sources cited in the final answer and assign their new citation numbers
         List<SourceReferenceMetadata> filteredSources = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> entry : citationMap.entrySet()) {
@@ -258,7 +263,7 @@ public class RagService {
             ));
         }
 
-        // Save the user message and final AI response in conversation history
+        // Persist the user message and the final answer with its corresponding source metadata
         saveConversationTurn(
             sessionId, 
             message, 
@@ -266,7 +271,7 @@ public class RagService {
             filteredSources
         );
 
-        // Return the renumbered answer together with metadata for only the cited sources
+        // Return the final answer and metadata for the sources it references
         return new ChatRagResponse(
             sessionId, 
             updatedAnswer.toString(), 
