@@ -106,8 +106,8 @@ public class RagService {
         // Retrieve relevant document chunks
         SearchRequest searchRequest = SearchRequest.builder()
             .query(retrievalQuery)
-            .topK(5)
-            .similarityThreshold(0.5)
+            .topK(8)
+            .similarityThreshold(0.4)
             .build();
 
         List<org.springframework.ai.document.Document> retrievedChunks = vectorStore

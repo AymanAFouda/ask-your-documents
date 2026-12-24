@@ -2,6 +2,7 @@ package com.aymanfouda.askyourdocuments.service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
@@ -14,11 +15,14 @@ import com.aymanfouda.askyourdocuments.entity.Document;
 
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
+import ai.docling.serve.api.convert.request.options.ConvertDocumentOptions;
 import io.arconia.ai.document.docling.DoclingDocumentReader;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class DocumentIngestionService {
 
     private final VectorStore vectorStore;
@@ -34,15 +38,22 @@ public class DocumentIngestionService {
         }
 
         // Extract and filter document chunks
+        long doclingStart = System.nanoTime();
+
         List<org.springframework.ai.document.Document> chunks = 
             DoclingDocumentReader.builder()
                 .doclingServeApi(doclingServeApi)
                 .files(resource)
                 .chunkerOptions(
                     HybridChunkerOptions.builder()
-                        .maxTokens(1024)
+                        .maxTokens(512)
                         .tokenizer("Qwen/Qwen3-Embedding-0.6B")
                         .mergePeers(true)
+                        .build()
+                )
+                .convertOptions(
+                    ConvertDocumentOptions.builder()
+                        .doOcr(false)
                         .build()
                 )
                 .build()
@@ -53,6 +64,16 @@ public class DocumentIngestionService {
                     && !chunk.getText().isBlank()
                 )
                 .toList();
+
+        long doclingTime = TimeUnit.NANOSECONDS.toMillis(
+            System.nanoTime() - doclingStart
+        );
+
+        log.info(
+            "Docling processing completed in {} ms. Generated {} chunks.",
+            doclingTime,
+            chunks.size()
+        );
 
         if(chunks.isEmpty()) {
             throw new IllegalStateException("No readable text was found in the document");
@@ -76,7 +97,18 @@ public class DocumentIngestionService {
         }
 
         // Store chunks in the vector database
+        long vectorStart = System.nanoTime();
+
         vectorStore.add(chunks);
+
+        long vectorTime = TimeUnit.NANOSECONDS.toMillis(
+            System.nanoTime() - vectorStart
+        );
+
+        log.info(
+            "Embedding generation and vector storage completed in {} ms.",
+            vectorTime
+        );
     }
 
     public void deleteIngestedDocument(UUID id) {
