@@ -168,6 +168,8 @@ export default function ChatPage() {
                     ? err.message
                     : "An unexpected error occurred."
             });
+
+            setChatError("Failed to get AI response");
         } finally {
             setIsSending(false);
         }

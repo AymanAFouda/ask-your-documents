@@ -7,11 +7,11 @@ function App() {
   return (
     <BrowserRouter>
       <Toaster 
-        position="top-center"
+        position="top-right"
         theme="light"
         closeButton
         toastOptions={{
-          duration: 4000,
+          duration: 5000,
           style: {
             background: "var(--color-surface)",
             color: "var(--color-foreground)",
