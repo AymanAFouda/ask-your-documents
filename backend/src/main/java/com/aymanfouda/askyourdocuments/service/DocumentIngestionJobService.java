@@ -18,6 +18,7 @@ public class DocumentIngestionJobService {
 
     private final DocumentService documentService;
     private final DocumentIngestionService documentIngestionService;
+    private final DocumentEventService documentEventService;
 
     @Async("documentIngestionExecutor")
     public void ingestDocument(UUID documentId) {
@@ -29,11 +30,10 @@ public class DocumentIngestionJobService {
             // Perform document ingestion
             documentIngestionService.ingestDocument(document);
 
-            // Mark the document as ready
-            documentService.updateDocumentStatus(
-                documentId,
-                DocumentStatus.READY
-            );
+            // Change document status to READY
+            documentService.updateDocumentStatus(documentId, DocumentStatus.READY);
+
+            documentEventService.publishStatusChanged(documentId, DocumentStatus.READY);
 
         } catch(Exception e) {
             log.error("Document ingestion failed: {}", documentId, e);
@@ -41,11 +41,11 @@ public class DocumentIngestionJobService {
             // Remove any partially ingested chunks
             documentIngestionService.deleteIngestedDocument(documentId);
 
-            // Mark the document as failed
-            documentService.updateDocumentStatus(
-                documentId,
-                DocumentStatus.FAILED
-            );
+            // Change document status to FAILED
+            documentService.updateDocumentStatus(documentId, DocumentStatus.FAILED);
+
+            
+            documentEventService.publishStatusChanged(documentId, DocumentStatus.FAILED);
         }
     }
 }

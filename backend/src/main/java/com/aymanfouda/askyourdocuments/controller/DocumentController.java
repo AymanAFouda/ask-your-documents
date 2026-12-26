@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
+import com.aymanfouda.askyourdocuments.service.DocumentEventService;
 import com.aymanfouda.askyourdocuments.service.DocumentIngestionJobService;
 import com.aymanfouda.askyourdocuments.service.DocumentService;
 
@@ -29,6 +31,7 @@ public class DocumentController {
 
     private final DocumentService documentService;
     private final DocumentIngestionJobService documentIngestionJobService;
+    private final DocumentEventService documentEventService;
 
     @GetMapping
     public List<Document> getAllDocuments() {
@@ -56,5 +59,10 @@ public class DocumentController {
     @DeleteMapping("/{id}")
     public void deleteDocumentById(@PathVariable UUID id) {
         documentService.deleteDocumentById(id);
+    }
+
+    @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter subscribeToDocumentEvents() {
+        return documentEventService.subscribe();
     }
 }
