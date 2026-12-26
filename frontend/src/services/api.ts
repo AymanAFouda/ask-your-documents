@@ -1,7 +1,9 @@
 import type { ChatResponse, UploadedDocument } from "../types/types";
 
+
 const API_BASE_URL = "http://localhost:8080/api";
 export const DOCUMENT_STATUS_EVENTS_URL = API_BASE_URL + "/documents/events"
+
 
 export async function getDocuments(): Promise<UploadedDocument[]> {
     const response = await fetch(`${API_BASE_URL}/documents`);

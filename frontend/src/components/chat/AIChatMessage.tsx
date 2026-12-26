@@ -1,6 +1,8 @@
-import type { ChatMessage } from "../../types/types";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+import type { ChatMessage } from "../../types/types";
+
 
 interface AIChatMessageProps {
     message: ChatMessage;
@@ -13,6 +15,7 @@ export default function AIChatMessage({ message, key }: AIChatMessageProps) {
             <div className="prose max-w-none font-primary">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
             </div>
+
             {(message.sources?.length ?? 0) > 0 && (
                 <div>
                     <span className="block text-foreground font-semibold mt-4 mb-2">Sources</span>
@@ -26,6 +29,7 @@ export default function AIChatMessage({ message, key }: AIChatMessageProps) {
                     </ol>
                 </div>
             )}
+            
         </div>
     )
 }

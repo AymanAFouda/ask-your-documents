@@ -1,6 +1,9 @@
-import type { UploadedDocument } from "../../types/types";
-import DocumentItem from "./DocumentItem";
 import { IoDocumentTextOutline } from "react-icons/io5";
+
+import DocumentItem from "./DocumentItem";
+
+import type { UploadedDocument } from "../../types/types";
+
 
 interface DocumentListProps {
     documentList: UploadedDocument[];

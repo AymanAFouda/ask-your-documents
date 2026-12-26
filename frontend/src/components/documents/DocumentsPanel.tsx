@@ -1,6 +1,8 @@
 import DocumentList from "./DocumentList";
 import DocumentUpload from "./DocumentUpload";
+
 import type { UploadedDocument } from "../../types/types";
+
 
 interface DocumentsPanelProps {
     documentList: UploadedDocument[];

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent, KeyboardEvent } from "react";
 import { FaArrowUp } from "react-icons/fa6";
 
+
 interface ChatInputProps {
     onSend: (message: string) => Promise<void>;
     isSending: boolean;
@@ -69,6 +70,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
             "
         >
             <label htmlFor="user-message" className="sr-only">Ask your documents</label>
+
             <textarea
                 ref={textareaRef}
                 id="user-message"
@@ -84,6 +86,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
                     placeholder:text-muted-foreground disabled:cursor-not-allowed
                 "
             />
+            
             <button
                 type="submit"
                 aria-label="Send message"

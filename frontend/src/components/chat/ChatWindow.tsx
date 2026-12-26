@@ -1,7 +1,9 @@
-import type { ChatMessage } from "../../types/types";
-import AIChatMessage from "./AIChatMessage";
 import ChatInput from "./ChatInput";
+import AIChatMessage from "./AIChatMessage";
 import UserChatMessage from "./UserChatMessage";
+
+import type { ChatMessage } from "../../types/types";
+
 
 interface ChatWindowProps {
     conversation: ChatMessage[];

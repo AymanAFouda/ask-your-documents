@@ -1,4 +1,5 @@
 import type { IconType } from "react-icons"
+
 import {
     FaFilePdf,
     FaFileWord,
@@ -10,6 +11,7 @@ import {
     FaEnvelope,
     FaFile
 } from "react-icons/fa6";
+
 
 interface FileIconProps {
     contentType: string | null;

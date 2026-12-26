@@ -1,6 +1,9 @@
-import type { UploadedDocument } from "../../types/types"
-import FileIcon from "./FileIcon";
 import { FaRegCircleXmark } from "react-icons/fa6";
+
+import FileIcon from "./FileIcon";
+
+import type { UploadedDocument } from "../../types/types"
+
 
 interface DocumentItemProps {
     document: UploadedDocument;
@@ -46,7 +49,7 @@ export default function DocumentItem( { document, onDelete }: DocumentItemProps 
                 </div>
             </div>
 
-            {/* Delete button */}
+            {/* Document delete button */}
             <button
                 type="button"
                 aria-label={`Delete ${document.fileName}`}

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import type { DocumentStatus, DocumentStatusEvent } from "../types/types";
+
+import type { DocumentStatusEvent } from "../types/types";
+
 
 export function useDocumentStatusEvents(
     eventsUrl: string,

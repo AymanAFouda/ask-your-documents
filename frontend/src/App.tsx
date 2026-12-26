@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
+
 import BaseLayout from "./components/layout/BaseLayout";
 import ChatPage from "./pages/ChatPage";
+
 
 function App() {
   return (

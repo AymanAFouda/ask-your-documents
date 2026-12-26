@@ -97,8 +97,7 @@ export default function ChatPage() {
 
     // Fetch the latest document list from the backend
     // Reapply SSE updates to prevent an older GET response from overwriting them
-    const refreshDocuments = useCallback(async (showErrorToast = false) => {
-
+    const refreshDocuments = useCallback(async () => {
         try {
 
             const latestDocuments = await getDocuments();
@@ -111,25 +110,14 @@ export default function ChatPage() {
             );
 
         } catch(err) {
-
-            const errorMessage = err instanceof Error
-                ? err.message
-                : "An unexpected error occurred.";
-
-            if (showErrorToast) {
-                toast.error("Failed to load documents", {
-                    description: errorMessage
-                });
-            } else {
-                console.error("Failed to refresh documents:", err);
-            }
+            console.error("Failed to refresh documents");
         }
     }, [])
     
 
     // Load documents when the page initially mounts
     useEffect(() => {
-        void refreshDocuments(true);
+        void refreshDocuments();
     }, [refreshDocuments])
 
 
@@ -156,9 +144,7 @@ export default function ChatPage() {
 
         } catch(err) {
             toast.error("Upload failed", {
-                description: err instanceof Error
-                    ? err.message
-                    : "Failed to upload document."
+                description: "Failed to upload document."
             });
         } finally {
             setIsUploading(false);
@@ -177,9 +163,7 @@ export default function ChatPage() {
 
         } catch(err) {
             toast.error("Failed to delete document", {
-                description: err instanceof Error
-                    ? err.message
-                    : "An unexpected error occurred."
+                description: "An unexpected error occurred."
             });
         }
     };
@@ -219,9 +203,7 @@ export default function ChatPage() {
 
         } catch(err) {
             toast.error("Failed to get AI response", {
-                description: err instanceof Error
-                    ? err.message
-                    : "An unexpected error occurred."
+                description: "An unexpected error occurred."
             });
 
             setChatError("Failed to get AI response");
