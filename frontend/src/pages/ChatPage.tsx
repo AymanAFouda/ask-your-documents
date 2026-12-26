@@ -1,92 +1,147 @@
-import { useEffect, useState } from "react";
-import ChatWindow from "../components/chat/ChatWindow";
-import DocumentsPanel from "../components/documents/DocumentsPanel";
-import type { ChatMessage, UploadedDocument } from "../types/types";
-import { deleteDocument, getChatResponse, getDocuments, uploadDocument } from "../services/api";
+import { useEffect, useState, useCallback, useRef } from "react";
+
 import { RiMenu5Line } from "react-icons/ri";
 import { toast } from "sonner";
 
+import ChatWindow from "../components/chat/ChatWindow";
+import DocumentsPanel from "../components/documents/DocumentsPanel";
+
+import type {
+    ChatMessage,
+    UploadedDocument,
+    DocumentStatus,
+    DocumentStatusEvent
+} from "../types/types";
+
+import { useDocumentStatusEvents } from "../hooks/useDocumentStatusEvents";
+
+import { DOCUMENT_STATUS_EVENTS_URL,
+    getDocuments,
+    uploadDocument,
+    deleteDocument,
+    getChatResponse
+} from "../services/api";
+
 
 export default function ChatPage() {
+
+    // Conversation state
     const [conversationId, setConversationId] = useState<string | null>(null);
-    const [documentList, setDocumentList] = useState<UploadedDocument[]>([]);
     const [conversation, setConversation] = useState<(ChatMessage)[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
     const [isSending, setIsSending] = useState(false);
-    const [isUploading, setIsUploading] = useState(false);
     const [chatError, setChatError] = useState<string | null>(null);
 
-    // Open DocumentPanel for mobile
+    // Documents state
+    const [documentList, setDocumentList] = useState<UploadedDocument[]>([]);
+    const [isUploading, setIsUploading] = useState(false);
+
+    // General loading state
+    const [isLoading, setIsLoading] = useState(false);
+
+    // Mobile document panel state
     const [isDocPanelOpen, setIsDocPanelOpen] = useState(false);
 
-    // Load documents from backend when page loads
-    useEffect(() => {
-        const fetchDocuments = async () => {
-            try {
-                setIsLoading(true);
 
-                const data = await getDocuments();
-                setDocumentList(data);
-            } catch(err) {
-                toast.error("Failed to load documents", {
-                    description: err instanceof Error
-                        ? err.message
-                        : "An unexpected error occurred."
+    // Store the latest SSE status updates to prevent an in-flight GET request
+    // from overwriting a more recent status received through SSE
+    const latestStatuses = useRef( new Map<string, DocumentStatus>());
+
+
+    // Update the corresponding document when an SSE status event is received
+    const handleDocumentStatusChanged = useCallback((event: DocumentStatusEvent) => {
+
+        // Find the document associated with the status event.
+        const document = documentList.find(
+            document => document.id === event.documentId
+        );
+
+        const fileName = document?.fileName ?? "";
+
+        const previousStatus = latestStatuses.current.get(event.documentId);
+
+        // Store the latest status to prevent stale GET responses from overwriting it.
+        latestStatuses.current.set(
+            event.documentId,
+            event.status
+        );
+
+        // Display a notification when document processing finishes.
+        if (previousStatus !== event.status) {
+
+            if (event.status === "READY") {
+                toast.success("Document processed successfully", {
+                    description: fileName
                 });
-            } finally {
-                setIsLoading(false);
             }
-        };
 
-        fetchDocuments();
+            if (event.status === "FAILED") {
+                toast.error("Document processing failed", {
+                    description: fileName
+                });
+            }
+        }
+
+        // Update the document status in the UI
+        setDocumentList(currentDocuments => 
+            currentDocuments.map(document =>
+                document.id === event.documentId
+                ? {
+                    ...document,
+                    status: event.status
+                }
+                : document
+            )
+        );
     }, []);
 
-    // Check whether any documents are still being processed.
-    const hasProcessingDocuments: boolean = documentList.some(
-        document => document.status === "PROCESSING"
-    );
 
-    useEffect(() => {
-        // Only poll the backend when at least one document is processing
-        if(!hasProcessingDocuments) return;
+    // Fetch the latest document list from the backend
+    // Reapply SSE updates to prevent an older GET response from overwriting them
+    const refreshDocuments = useCallback(async (showErrorToast = false) => {
 
-        let timeoutId: number;
-        let isActive = true;
+        try {
 
-        // Fetch the latest document list to update processing statuses
-        const pollDocumentStatus = async () => {
-            try {
-                const documents = await getDocuments();
+            const latestDocuments = await getDocuments();
 
-                // Update the document list only if the effect is still active
-                if (isActive) {
-                    setDocumentList(documents);
-                }
-            } catch(err) {
-                console.error("Failed to refresh document statuses:", err);
-            } finally {
-                // Schedule the next poll if the effect is still active
-                if (isActive) {
-                    timeoutId = window.setTimeout(
-                        pollDocumentStatus,
-                        3000
-                    )
-                }
+            setDocumentList(
+                latestDocuments.map(document => ({
+                    ...document,
+                    status: latestStatuses.current.get(document.id) ?? document.status
+                }))
+            );
+
+        } catch(err) {
+
+            const errorMessage = err instanceof Error
+                ? err.message
+                : "An unexpected error occurred.";
+
+            if (showErrorToast) {
+                toast.error("Failed to load documents", {
+                    description: errorMessage
+                });
+            } else {
+                console.error("Failed to refresh documents:", err);
             }
-        };
+        }
+    }, [])
+    
 
-        // Start polling after three seconds
-        timeoutId = window.setTimeout(pollDocumentStatus, 3000);
+    // Load documents when the page initially mounts
+    useEffect(() => {
+        void refreshDocuments(true);
+    }, [refreshDocuments])
 
-        // Clean up the timeout when the effect runs again or the component unmounts.
-        return () => {
-            isActive = false;
-            window.clearTimeout(timeoutId);
-        };
 
-    }, [hasProcessingDocuments]);
+    // Subscribe to document status changes
+    useDocumentStatusEvents(
+        DOCUMENT_STATUS_EVENTS_URL,
+        handleDocumentStatusChanged,
+        refreshDocuments
+    )
 
-    // Handle file uploads
+
+    // Handle document uploads
     const handleUpload = async (file: File) => {
         try {
             setIsUploading(true);
@@ -110,7 +165,7 @@ export default function ChatPage() {
         }
     };
 
-    // Handle deleting files
+    // Handle document deletion
     const handleDelete = async (documentId: string) => {
         try {
             await deleteDocument(documentId);
@@ -129,7 +184,7 @@ export default function ChatPage() {
         }
     };
 
-    // Handle sending user message to backend
+    // Handle sending a user message and receiving the AI response
     const handleSendMessage = async (content: string) => {
         const trimmedMessage: string = content.trim();
 
@@ -175,10 +230,11 @@ export default function ChatPage() {
         }
     };
 
+
     return(
         <div className="flex w-full">
 
-            {/* Menu button */}
+            {/* Toggle the document panel on mobile devices. */}
             <button 
                 type="button"
                 aria-label={isDocPanelOpen ? "Close documents panel" : "Open documents panel"}
@@ -199,7 +255,7 @@ export default function ChatPage() {
                 />
             </button>
 
-            {/* Backdrop */}
+            {/* Close the document panel when the mobile backdrop is clicked. */}
             {isDocPanelOpen && (
                 <button
                     type="button"
@@ -209,6 +265,8 @@ export default function ChatPage() {
                 />
             )}
 
+
+            {/* Document management panel. */}
             <DocumentsPanel
                 documentList={documentList}
                 isUploading={isUploading}
@@ -217,12 +275,14 @@ export default function ChatPage() {
                 isDocPanelOpen={isDocPanelOpen}
             />
 
+            {/* Main conversational interface. */}
             <ChatWindow 
                 conversation={conversation}
                 isSending={isSending}
                 chatError={chatError}
                 onSend={handleSendMessage}
             />
+
         </div>
     )
 }

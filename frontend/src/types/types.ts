@@ -36,3 +36,8 @@ export interface UploadedDocument {
     status: DocumentStatus;
     uploadedAt: string;
 }
+
+export interface DocumentStatusEvent {
+    documentId: string;
+    status: DocumentStatus;
+}
