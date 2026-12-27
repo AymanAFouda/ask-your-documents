@@ -95,6 +95,7 @@ export default function ChatInput({ onSend, isSending }: ChatInputProps) {
                     flex size-9 shrink-0 items-center justify-center
                     rounded-full bg-primary text-white mb-0.5
                     transition-colors hover:bg-primary-hover
+                    cursor-pointer
                 "
             >
                 <FaArrowUp size={18} />

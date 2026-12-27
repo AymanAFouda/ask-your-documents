@@ -216,14 +216,14 @@ export default function ChatPage() {
     return(
         <div className="flex w-full">
 
-            {/* Toggle the document panel on mobile devices. */}
+            {/* Toggle the document panel on mobile devices */}
             <button 
                 type="button"
                 aria-label={isDocPanelOpen ? "Close documents panel" : "Open documents panel"}
                 aria-expanded={isDocPanelOpen}
                 aria-controls="documents-panel"
                 className="
-                    absolute top-3 left-2 p-1.5 z-[60] text-primary
+                    absolute top-2 left-2 p-1.5 z-[60] text-primary
                     flex justify-center items-center rounded-full
                     border-1 border-border bg-surface
                     shadow-lg md:hidden
@@ -237,7 +237,7 @@ export default function ChatPage() {
                 />
             </button>
 
-            {/* Close the document panel when the mobile backdrop is clicked. */}
+            {/* Close the document panel when the mobile backdrop is clicked */}
             {isDocPanelOpen && (
                 <button
                     type="button"
@@ -248,7 +248,7 @@ export default function ChatPage() {
             )}
 
 
-            {/* Document management panel. */}
+            {/* Document management panel */}
             <DocumentsPanel
                 documentList={documentList}
                 isUploading={isUploading}
@@ -257,7 +257,7 @@ export default function ChatPage() {
                 isDocPanelOpen={isDocPanelOpen}
             />
 
-            {/* Main conversational interface. */}
+            {/* Main conversational interface */}
             <ChatWindow 
                 conversation={conversation}
                 isSending={isSending}

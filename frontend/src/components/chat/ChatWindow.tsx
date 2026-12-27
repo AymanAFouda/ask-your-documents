@@ -16,11 +16,11 @@ export default function ChatWindow({ conversation, isSending, chatError, onSend 
     return(
         <div className="relative flex-1 min-w-0 min-h-0">
 
-            { conversation.length > 0 
+            { conversation.length > 0
                 ? (
                     <div>
                         {/* Scrollable conversation area */}
-                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar">
+                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar mb-10">
                             <div className="mx-auto w-full max-w-3xl px-6 pt-6 pb-40">
                                 {conversation.map((message) => (
                                     message.role === "user" ? (
