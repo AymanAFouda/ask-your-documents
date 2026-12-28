@@ -22,29 +22,24 @@ public class DocumentIngestionJobService {
 
     @Async("documentIngestionExecutor")
     public void ingestDocument(UUID documentId) {
-
         try {
-            // Retrieve the document
             Document document = documentService.getDocumentById(documentId);
 
-            // Perform document ingestion
             documentIngestionService.ingestDocument(document);
 
-            // Change document status to READY
             documentService.updateDocumentStatus(documentId, DocumentStatus.READY);
 
+            // Notify connected clients that document processing completed successfully
             documentEventService.publishStatusChanged(documentId, DocumentStatus.READY);
 
         } catch(Exception e) {
             log.error("Document ingestion failed: {}", documentId, e);
 
-            // Remove any partially ingested chunks
             documentIngestionService.deleteIngestedDocument(documentId);
 
-            // Change document status to FAILED
             documentService.updateDocumentStatus(documentId, DocumentStatus.FAILED);
 
-            
+            // Notify connected clients that document processing failed
             documentEventService.publishStatusChanged(documentId, DocumentStatus.FAILED);
         }
     }

@@ -99,6 +99,14 @@ public class DocumentService {
         Document document = documentRepository
             .findById(id)
             .orElseThrow(() -> new RuntimeException("Could not find document with id: " + id));
+
+        // Prevent deletion if document is being processed
+        if (document.getStatus() == DocumentStatus.PROCESSING) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cannot delete a document while it is being processed."
+            );
+        }
         
         // Delete all ingested chunks from PgVector
         documentIngestionService.deleteIngestedDocument(document.getId());
@@ -115,7 +123,7 @@ public class DocumentService {
             throw new UncheckedIOException("Failed to delete uploaded file: " + path, e);
         }
 
-        // Delete the document metadata record
+        // Delete the document record
         documentRepository.delete(document);
     }
 
