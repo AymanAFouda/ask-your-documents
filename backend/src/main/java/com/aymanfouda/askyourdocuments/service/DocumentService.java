@@ -7,12 +7,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
@@ -29,6 +34,11 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final DocumentIngestionService documentIngestionService;
+
+    private static final Set<String> SUPPORTED_EXTENSIONS = Set.of(
+        "pdf", "docx", "txt", "md", "html", "htm", "pptx", "odt", "rtf", "epub"
+    );
+
 
     public List<Document> getAllDocuments() {
         return documentRepository.findAllByOrderByUploadedAtAsc();
@@ -52,6 +62,8 @@ public class DocumentService {
         if( file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Please upload a document");
         }
+
+        validateFileType(file);
 
         // Generate a unique file name
         String originalFileName = file.getOriginalFilename() != null
@@ -105,5 +117,19 @@ public class DocumentService {
 
         // Delete the document metadata record
         documentRepository.delete(document);
+    }
+
+    private void validateFileType(MultipartFile file) {
+        String originalFileName = file.getOriginalFilename();
+        String extension = StringUtils.getFilenameExtension(originalFileName);
+
+        if (extension == null ||
+            !SUPPORTED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
+
+            throw new ResponseStatusException(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Unsupported file type."
+            );
+        }
     }
 }
