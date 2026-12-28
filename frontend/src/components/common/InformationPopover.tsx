@@ -78,19 +78,37 @@ export default function DocumentItem() {
                     <dl className="divide-y divide-border text-sm">
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                             <dt className="font-semibold sm:w-40 sm:shrink-0">
-                                PDF
+                                Documents
                             </dt>
                             <dd className="leading-relaxed text-muted-foreground">
-                                PDF
+                                PDF, DOCX
                             </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                             <dt className="font-semibold sm:w-40 sm:shrink-0">
-                                Microsoft Office
+                                Plain Text
                             </dt>
                             <dd className="leading-relaxed text-muted-foreground">
-                                DOCX, PPTX, XLSX
+                                TXT, MD
+                            </dd>
+                        </div>
+
+                        <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
+                                Web Documents
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
+                                HTML, HTM
+                            </dd>
+                        </div>
+
+                        <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
+                                Presentations
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
+                                PPTX
                             </dd>
                         </div>
 
@@ -99,34 +117,25 @@ export default function DocumentItem() {
                                 OpenDocument
                             </dt>
                             <dd className="leading-relaxed text-muted-foreground">
-                                ODT, ODS, ODP
+                                ODT
                             </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                             <dt className="font-semibold sm:w-40 sm:shrink-0">
-                                Text and Web
+                                Rich Text
                             </dt>
                             <dd className="leading-relaxed text-muted-foreground">
-                                TXT, MD, HTML, HTM, XHTML, MHTML, MHT, CSV, RTF
+                                RTF
                             </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                             <dt className="font-semibold sm:w-40 sm:shrink-0">
-                                Technical and Markup
+                                E-books
                             </dt>
                             <dd className="leading-relaxed text-muted-foreground">
-                                ADOC, ASCIIDOC, ASC, TEX, LATEX, WIKI, WIKITEXT
-                            </dd>
-                        </div>
-
-                        <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <dt className="font-semibold sm:w-40 sm:shrink-0">
-                                Other Formats
-                            </dt>
-                            <dd className="leading-relaxed text-muted-foreground">
-                                EPUB, EML, MSG, BOXNOTE, VTT
+                                EPUB
                             </dd>
                         </div>
                     </dl>

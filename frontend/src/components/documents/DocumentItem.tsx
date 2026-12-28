@@ -29,6 +29,8 @@ export default function DocumentItem( { document, onDelete, deletingDocumentId }
             hover:border-status-failed-border-hover`
     };
 
+    const isDeleting: boolean = (document.id === deletingDocumentId);
+
     return(
         <div 
             className={`
@@ -54,13 +56,15 @@ export default function DocumentItem( { document, onDelete, deletingDocumentId }
             <button
                 type="button"
                 aria-label={`Delete ${document.fileName}`}
-                disabled={document.status === "PROCESSING" || document.id === deletingDocumentId}
                 title="Delete document"
+
+                disabled={document.status === "PROCESSING" || isDeleting}
+
                 onClick={() => onDelete(document.id)}
 
                 className="
                     shrink-0 cursor-pointer text-primary hover:text-danger
-                    disabled:cursor-not-allowed disabled:text-muted-foreground
+                    disabled:cursor-progress disabled:text-muted-foreground
                 "
             >
                 <FaRegCircleXmark size={24} />

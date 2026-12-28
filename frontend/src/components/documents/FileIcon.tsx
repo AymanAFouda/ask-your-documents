@@ -1,30 +1,46 @@
-import type { IconType } from "react-icons"
+import type { IconType } from "react-icons";
 
 import {
     FaFilePdf,
     FaFileWord,
     FaFilePowerpoint,
-    FaFileExcel,
-    FaBookOpen,
     FaFileLines,
     FaFileCode,
-    FaEnvelope,
     FaFile
 } from "react-icons/fa6";
 
 
 interface FileIconProps {
     contentType: string | null;
-};
+}
 
 interface FileIconConfig {
     IconComponent: IconType;
     color: string;
-};
+}
 
-// Maps MIME types to their corresponding Font Awesome icons and colors
+
+// EPUB icon artwork from VSCode Icons (MIT license).
+function EpubFileIcon() {
+    return (
+        <svg
+            viewBox="0 0 32 32"
+            className="size-5 shrink-0"
+            aria-hidden="true"
+        >
+            <path
+                fill="#86b918"
+                d="M16 24.8L7.2 16L16 7.2l2.93 2.93L13.07 16L16 18.93l8.8-8.8l-7.67-7.66a1.6 1.6 0 0 0-2.26 0l-12.4 12.4a1.6 1.6 0 0 0 0 2.26l12.4 12.4a1.6 1.6 0 0 0 2.26 0l12.4-12.4a1.6 1.6 0 0 0 0-2.26l-1.8-1.8z"
+            />
+        </svg>
+    );
+}
+
+
+// Maps supported MIME types to their corresponding icons and colors.
 const fileIconMap: Record<string, FileIconConfig> = {
-// PDF
+
+    // PDF
     "application/pdf": {
         IconComponent: FaFilePdf,
         color: "text-red-500"
@@ -41,62 +57,20 @@ const fileIconMap: Record<string, FileIconConfig> = {
         IconComponent: FaFilePowerpoint,
         color: "text-orange-500"
     },
-    "application/vnd.openxmlformats-officedocument.presentationml.template": {
-        IconComponent: FaFilePowerpoint,
-        color: "text-orange-500"
-    },
-    "application/vnd.openxmlformats-officedocument.presentationml.slideshow": {
-        IconComponent: FaFilePowerpoint,
-        color: "text-orange-500"
-    },
-
-    // Microsoft Excel
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
-        IconComponent: FaFileExcel,
-        color: "text-green-600"
-    },
 
     // OpenDocument Text
     "application/vnd.oasis.opendocument.text": {
         IconComponent: FaFileWord,
         color: "text-blue-600"
     },
-    "application/vnd.oasis.opendocument.text-template": {
-        IconComponent: FaFileWord,
-        color: "text-blue-600"
-    },
 
-    // OpenDocument Spreadsheet
-    "application/vnd.oasis.opendocument.spreadsheet": {
-        IconComponent: FaFileExcel,
-        color: "text-green-600"
-    },
-    "application/vnd.oasis.opendocument.spreadsheet-template": {
-        IconComponent: FaFileExcel,
-        color: "text-green-600"
-    },
-
-    // OpenDocument Presentation
-    "application/vnd.oasis.opendocument.presentation": {
-        IconComponent: FaFilePowerpoint,
-        color: "text-orange-500"
-    },
-    "application/vnd.oasis.opendocument.presentation-template": {
-        IconComponent: FaFilePowerpoint,
-        color: "text-orange-500"
-    },
-
-    // EPUB
-    "application/epub+zip": {
-        IconComponent: FaBookOpen,
-        color: "text-purple-600"
-    },
-
-    // Plain text and Markdown
+    // Plain text
     "text/plain": {
         IconComponent: FaFileLines,
         color: "text-gray-500"
     },
+
+    // Markdown
     "text/markdown": {
         IconComponent: FaFileLines,
         color: "text-gray-500"
@@ -105,29 +79,15 @@ const fileIconMap: Record<string, FileIconConfig> = {
         IconComponent: FaFileLines,
         color: "text-gray-500"
     },
+    "application/markdown": {
+        IconComponent: FaFileLines,
+        color: "text-gray-500"
+    },
 
-    // HTML, XHTML and MHTML
+    // HTML
     "text/html": {
         IconComponent: FaFileCode,
         color: "text-orange-500"
-    },
-    "application/xhtml+xml": {
-        IconComponent: FaFileCode,
-        color: "text-orange-500"
-    },
-    "application/x-mimearchive": {
-        IconComponent: FaFileCode,
-        color: "text-orange-500"
-    },
-    "multipart/related": {
-        IconComponent: FaFileCode,
-        color: "text-orange-500"
-    },
-
-    // CSV
-    "text/csv": {
-        IconComponent: FaFileExcel,
-        color: "text-green-600"
     },
 
     // Rich Text Format
@@ -142,63 +102,17 @@ const fileIconMap: Record<string, FileIconConfig> = {
     "application/x-rtf": {
         IconComponent: FaFileWord,
         color: "text-blue-600"
-    },
-
-    // AsciiDoc
-    "text/asciidoc": {
-        IconComponent: FaFileCode,
-        color: "text-gray-600"
-    },
-
-    // LaTeX
-    "text/x-tex": {
-        IconComponent: FaFileCode,
-        color: "text-teal-600"
-    },
-    "application/x-tex": {
-        IconComponent: FaFileCode,
-        color: "text-teal-600"
-    },
-    "text/x-latex": {
-        IconComponent: FaFileCode,
-        color: "text-teal-600"
-    },
-
-    // Wiki and XML-based documents
-    "application/xml": {
-        IconComponent: FaFileCode,
-        color: "text-gray-600"
-    },
-
-    // Emails
-    "message/rfc822": {
-        IconComponent: FaEnvelope,
-        color: "text-blue-500"
-    },
-    "application/vnd.ms-outlook": {
-        IconComponent: FaEnvelope,
-        color: "text-blue-500"
-    },
-
-    // Box Notes
-    "application/vnd.box.boxnote": {
-        IconComponent: FaFileLines,
-        color: "text-blue-500"
-    },
-
-    // WebVTT subtitles and transcripts
-    "text/vtt": {
-        IconComponent: FaFileLines,
-        color: "text-gray-500"
-    },
-
-    "fallback": {
-        IconComponent: FaFile,
-        color: "text-muted-foreground"
     }
 };
 
-export default function FileIcon({ contentType }: FileIconProps ) {
+
+const fallbackIcon: FileIconConfig = {
+    IconComponent: FaFile,
+    color: "text-muted-foreground"
+};
+
+
+export default function FileIcon({ contentType }: FileIconProps) {
 
     // Normalize the MIME type by removing parameters and converting it to lowercase.
     const normalizedContentType = contentType
@@ -206,10 +120,19 @@ export default function FileIcon({ contentType }: FileIconProps ) {
         .trim()
         .toLowerCase() ?? "";
 
+    // Use the dedicated EPUB icon.
+    if (normalizedContentType === "application/epub+zip") {
+        return <EpubFileIcon />;
+    }
+
     const { IconComponent, color } =
-        fileIconMap[normalizedContentType] ?? fileIconMap["fallback"];
-    
-    return(
-        <IconComponent size={20} className={`shrink-0 ${color}`} aria-hidden="true" />
-    )
+        fileIconMap[normalizedContentType] ?? fallbackIcon;
+
+    return (
+        <IconComponent
+            size={20}
+            className={`shrink-0 ${color}`}
+            aria-hidden="true"
+        />
+    );
 }

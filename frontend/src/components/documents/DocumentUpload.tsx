@@ -29,23 +29,7 @@ export default function DocumentUpload({ isUploading, onUpload }: DocumentUpload
             <input
                 ref={fileInputRef}
                 type="file" 
-                accept="
-                    .pdf,
-                    .docx,.pptx,.xlsx,
-                    .odt,.ods,.odp,
-                    .epub,
-                    .txt,.md,
-                    .html,.htm,.xhtml,
-                    .mhtml,.mht,
-                    .csv,
-                    .rtf,
-                    .adoc,.asciidoc,.asc,
-                    .tex,.latex,
-                    .wiki,.wikitext,
-                    .eml,.msg,
-                    .boxnote,
-                    .vtt
-                "
+                accept=".pdf,.docx,.txt,.md,.html,.htm,.pptx,.odt,.rtf,.epub"
                 className="hidden"
                 onChange={handleFileChange}
                 disabled={isUploading}
