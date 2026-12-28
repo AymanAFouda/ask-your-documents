@@ -31,7 +31,7 @@ public class DocumentService {
     private final DocumentIngestionService documentIngestionService;
 
     public List<Document> getAllDocuments() {
-        return documentRepository.findAll();
+        return documentRepository.findAllByOrderByUploadedAtAsc();
     }
 
     public Document getDocumentById(UUID id) {
