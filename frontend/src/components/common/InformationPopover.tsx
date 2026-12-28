@@ -4,7 +4,7 @@ export default function DocumentItem() {
             id="information-popover"
             role="dialog"
             aria-modal="true"
-            aria-label="Information Popover"
+            aria-labelledby="information-popover-title"
 
             className="
                 relative z-10 w-[80vw] max-w-3xl h-[80vh]
@@ -17,7 +17,10 @@ export default function DocumentItem() {
 
                 {/* Title and Introduction */}
                 <section className="space-y-3 border-b border-border pb-5">
-                    <h2 className="font-heading text-2xl font-bold text-primary">
+                    <h2
+                        id="information-popover-title"
+                        className="font-heading text-2xl font-bold text-primary"
+                    >
                         About Ask Your Documents
                     </h2>
 
@@ -72,61 +75,61 @@ export default function DocumentItem() {
                         You can upload documents in the following formats:
                     </p>
 
-                    <div className="divide-y divide-border text-sm">
+                    <dl className="divide-y divide-border text-sm">
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 PDF
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 PDF
-                            </span>
+                            </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 Microsoft Office
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 DOCX, PPTX, XLSX
-                            </span>
+                            </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 OpenDocument
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 ODT, ODS, ODP
-                            </span>
+                            </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 Text and Web
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 TXT, MD, HTML, HTM, XHTML, MHTML, MHT, CSV, RTF
-                            </span>
+                            </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 Technical and Markup
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 ADOC, ASCIIDOC, ASC, TEX, LATEX, WIKI, WIKITEXT
-                            </span>
+                            </dd>
                         </div>
 
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                            <span className="font-semibold sm:w-40 sm:shrink-0">
+                            <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 Other Formats
-                            </span>
-                            <span className="leading-relaxed text-muted-foreground">
+                            </dt>
+                            <dd className="leading-relaxed text-muted-foreground">
                                 EPUB, EML, MSG, BOXNOTE, VTT
-                            </span>
+                            </dd>
                         </div>
-                    </div>
+                    </dl>
 
                     <p className="border-t border-border pt-4 text-sm text-muted-foreground">
                         <span className="font-semibold text-foreground">

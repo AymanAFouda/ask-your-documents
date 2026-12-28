@@ -6,28 +6,37 @@ import type { ChatMessage } from "../../types/types";
 
 interface AIChatMessageProps {
     message: ChatMessage;
-    key: string;
 }
 
-export default function AIChatMessage({ message, key }: AIChatMessageProps) {
+export default function AIChatMessage({ message}: AIChatMessageProps) {
     return(
-        <div key={key} className="pr-6 mb-5">
+        <div className="pr-6 mb-5">
             <div className="prose max-w-none font-primary">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
             </div>
 
             {(message.sources?.length ?? 0) > 0 && (
-                <div>
-                    <span className="block text-foreground font-semibold mt-4 mb-2">Sources</span>
-                    <ol className="ml-3">
-                        {message.sources?.map((source, index) => (
-                            <li key={index} className="block my-2 text-foreground tracking-wide">
-                                {`• §${source.sourceNumber} — ${source.fileName}`}
-                                {source.pageNumbers && ` • Page ${source.pageNumbers.join(", ")}`}
+                <section aria-labelledby={`sources-heading-${message.id}`}>
+                    <h3
+                        id={`sources-heading-${message.id}`}
+                        className="text-foreground font-semibold mt-4 mb-2"
+                    >
+                        Sources
+                    </h3>
+                    
+                    <ul className="ml-3">
+                        {message.sources?.map((source) => (
+                            <li
+                                key={`${source.sourceNumber}-${source.fileName}`}
+                                className="my-2 text-foreground tracking-wide"
+                            >
+                                {`§${source.sourceNumber} — ${source.fileName}`}
+                                {source.pageNumbers &&
+                                    ` • Page ${source.pageNumbers.join(", ")}`}
                             </li>
                         ))}
-                    </ol>
-                </div>
+                    </ul>
+                </section>
             )}
             
         </div>

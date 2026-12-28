@@ -15,7 +15,7 @@ import type {
 
 import { useDocumentStatusEvents } from "../hooks/useDocumentStatusEvents";
 
-import { DOCUMENT_STATUS_EVENTS_URL,
+import {
     getDocuments,
     uploadDocument,
     deleteDocument,
@@ -33,6 +33,7 @@ export default function ChatPage() {
 
     // Documents state
     const [documentList, setDocumentList] = useState<UploadedDocument[]>([]);
+    const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
     const [isUploading, setIsUploading] = useState(false);
 
     // General loading state
@@ -123,7 +124,6 @@ export default function ChatPage() {
 
     // Subscribe to document status changes
     useDocumentStatusEvents(
-        DOCUMENT_STATUS_EVENTS_URL,
         handleDocumentStatusChanged,
         refreshDocuments
     )
@@ -154,6 +154,8 @@ export default function ChatPage() {
     // Handle document deletion
     const handleDelete = async (documentId: string) => {
         try {
+            setDeletingDocumentId(documentId);
+
             await deleteDocument(documentId);
 
             setDocumentList(currect => 
@@ -165,6 +167,8 @@ export default function ChatPage() {
             toast.error("Failed to delete document", {
                 description: "An unexpected error occurred."
             });
+        } finally {
+            setDeletingDocumentId(null);
         }
     };
 
@@ -254,6 +258,7 @@ export default function ChatPage() {
                 isUploading={isUploading}
                 onUpload={handleUpload}
                 onDelete={handleDelete}
+                deletingDocumentId={deletingDocumentId}
                 isDocPanelOpen={isDocPanelOpen}
             />
 

@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
 
 import type { DocumentStatusEvent } from "../types/types";
+import { DOCUMENT_STATUS_EVENTS_URL } from "../services/api";
 
 
 export function useDocumentStatusEvents(
-    eventsUrl: string,
     onStatusChanged: (event: DocumentStatusEvent) => void,
     onConnectionOpened: () => void
 ) {
+
+    const eventsUrl: string = DOCUMENT_STATUS_EVENTS_URL;
 
     // Keep the latest callbacks without repeatedly recreating the connection
     const callbacksRef = useRef({ onStatusChanged, onConnectionOpened });

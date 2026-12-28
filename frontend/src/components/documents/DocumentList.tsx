@@ -8,9 +8,10 @@ import type { UploadedDocument } from "../../types/types";
 interface DocumentListProps {
     documentList: UploadedDocument[];
     onDelete: (documentId: string) => Promise<void>;
+    deletingDocumentId: string | null;
 }
 
-export default function DocumentList({ documentList, onDelete }:DocumentListProps) {
+export default function DocumentList({ documentList, onDelete, deletingDocumentId }:DocumentListProps) {
     return(
         <div className="flex-1 flex flex-col-reverse min-h-0 overflow-y-auto custom-scrollbar px-3 w-full">
             
@@ -19,7 +20,11 @@ export default function DocumentList({ documentList, onDelete }:DocumentListProp
                     <ul className="flex flex-col gap-3 py-4">
                         {documentList.map( document => (
                             <li key={document.id}>
-                                <DocumentItem document={document} onDelete={onDelete} />
+                                <DocumentItem
+                                    document={document}
+                                    onDelete={onDelete}
+                                    deletingDocumentId={deletingDocumentId}
+                                />
                             </li>
                         ))}
                     </ul>

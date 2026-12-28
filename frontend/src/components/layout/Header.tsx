@@ -26,6 +26,12 @@ export default function Header() {
                 {/* Information popover button */}
                 <button
                     type="button"
+                    
+                    aria-label="About Ask Your Documents"
+                    aria-haspopup="dialog"
+                    aria-expanded={isPopoverOpen}
+                    aria-controls="information-popover"
+
                     className="rounded-full cursor-pointer"
                     disabled={isPopoverOpen}
                     onClick={() => setIsPopoverOpen(current => !current)}

@@ -9,10 +9,11 @@ interface DocumentsPanelProps {
     isUploading: boolean;
     onUpload: (file: File) => Promise<void>;
     onDelete: (documentId: string) => Promise<void>;
+    deletingDocumentId: string | null;
     isDocPanelOpen: boolean;
 }
 
-export default function DocumentsPanel({ documentList, isUploading, onUpload, onDelete, isDocPanelOpen }: DocumentsPanelProps) {
+export default function DocumentsPanel({ documentList, isUploading, onUpload, onDelete, deletingDocumentId, isDocPanelOpen }: DocumentsPanelProps) {
     return(
         <aside
             id="documents-panel"
@@ -31,6 +32,7 @@ export default function DocumentsPanel({ documentList, isUploading, onUpload, on
             <DocumentList
                 documentList={documentList}
                 onDelete={onDelete}
+                deletingDocumentId={deletingDocumentId}
             />
 
             <DocumentUpload

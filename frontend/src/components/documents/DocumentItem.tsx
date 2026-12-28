@@ -8,9 +8,10 @@ import type { UploadedDocument } from "../../types/types"
 interface DocumentItemProps {
     document: UploadedDocument;
     onDelete: (documentId: string) => Promise<void>;
+    deletingDocumentId: string | null;
 }
 
-export default function DocumentItem( { document, onDelete }: DocumentItemProps ) {
+export default function DocumentItem( { document, onDelete, deletingDocumentId }: DocumentItemProps ) {
     const statusStyles: Record<string, string> = {
         PROCESSING: `bg-status-processing 
             border-status-processing-border 
@@ -53,9 +54,10 @@ export default function DocumentItem( { document, onDelete }: DocumentItemProps 
             <button
                 type="button"
                 aria-label={`Delete ${document.fileName}`}
-                disabled={document.status === "PROCESSING"}
+                disabled={document.status === "PROCESSING" || document.id === deletingDocumentId}
                 title="Delete document"
                 onClick={() => onDelete(document.id)}
+
                 className="
                     shrink-0 cursor-pointer text-primary hover:text-danger
                     disabled:cursor-not-allowed disabled:text-muted-foreground
