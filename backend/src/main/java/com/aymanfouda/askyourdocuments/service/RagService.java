@@ -27,6 +27,10 @@ import org.springframework.ai.session.CreateSessionRequest;
 import org.springframework.ai.session.Session;
 import org.springframework.ai.session.SessionEvent;
 import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.compaction.CompactionStrategy;
+import org.springframework.ai.session.compaction.CompactionTrigger;
+import org.springframework.ai.session.compaction.TokenCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,7 +41,10 @@ import org.springframework.util.StreamUtils;
 import com.aymanfouda.askyourdocuments.dto.ChatRagResponse;
 import com.aymanfouda.askyourdocuments.dto.SourceReferenceMetadata;
 
-@Service 
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
 public class RagService {
 
     private final ChatClient chatClient;
@@ -45,23 +52,37 @@ public class RagService {
     private final SessionService sessionService;
     private final QueryTransformer queryTransformer;
 
+    private final CompactionTrigger historyCompactionTrigger;
+    private final CompactionStrategy histoCompactionStrategy;
+
     private final String systemPrompt;
 
     private static final Pattern CITATION_PATTERN =
         Pattern.compile("\\[(§\\d+(?:\\s*,\\s*§\\d+)*)\\]");
 
     public RagService(
-            OllamaChatModel chatModel, 
-            VectorStore vectorStore,
-            SessionService sessionService,
-            QueryTransformer queryTransformer,
-            @Value("${rag-system-prompt.path}") Resource systemPromptSource
-        ) {
+        OllamaChatModel chatModel,
+        VectorStore vectorStore,
+        SessionService sessionService,
+        QueryTransformer queryTransformer,
+        @Value("${rag-system-prompt.path}") Resource systemPromptSource,
+        @Value("${rag.history.compaction-threshold}") int compactionThreshold,
+        @Value("${rag.history.token-budget}") int historyTokenBudget
+    ) {
         this.chatClient = ChatClient.create(chatModel);
         this.vectorStore = vectorStore;
         this.sessionService = sessionService;
         this.queryTransformer = queryTransformer;
+
         this.systemPrompt = loadSystemPrompt(systemPromptSource);
+
+        this.historyCompactionTrigger = TokenCountTrigger.builder()
+            .threshold(compactionThreshold)
+            .build();
+
+        this.histoCompactionStrategy = WindowCompactionStrategy.builder()
+            .tokenBudget(historyTokenBudget)
+            .build();
     }
 
     public ChatRagResponse getChatResponse(String conversationId, String message) {
@@ -87,6 +108,13 @@ public class RagService {
         }
 
         String sessionId = session.id();
+
+        // Compact the conversation history if it exceeds the token threshold
+        sessionService.compact(
+            sessionId,
+            historyCompactionTrigger,
+            histoCompactionStrategy
+        );
 
         // Load the conversation history to provide context for follow-up questions and answer generation
         List<Message> history = sessionService.getActiveMessages(sessionId);
