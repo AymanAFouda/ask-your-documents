@@ -1,12 +1,12 @@
 import type { ChatResponse, UploadedDocument } from "../types/types";
 
 
-const API_BASE_URL = "http://localhost:8080/api";
-export const DOCUMENT_STATUS_EVENTS_URL = API_BASE_URL + "/documents/events"
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+export const DOCUMENT_STATUS_EVENTS_URL = API_BASE_URL + "/api/documents/events"
 
 
 export async function getDocuments(): Promise<UploadedDocument[]> {
-    const response = await fetch(`${API_BASE_URL}/documents`);
+    const response = await fetch(`${API_BASE_URL}/api/documents`);
 
     if (!response.ok) {
         const errorMessage = await response.text();
@@ -21,7 +21,7 @@ export async function uploadDocument(file: File): Promise<UploadedDocument> {
     const formData = new FormData();
     formData.append("file", file);
 
-    const response  = await fetch(`${API_BASE_URL}/documents`, {
+    const response  = await fetch(`${API_BASE_URL}/api/documents`, {
         method: "POST",
         body: formData
     });
@@ -36,7 +36,7 @@ export async function uploadDocument(file: File): Promise<UploadedDocument> {
 }
 
 export async function deleteDocument(id: string): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/documents/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/api/documents/${id}`, {
         method: "DELETE"
     });
 
@@ -51,7 +51,7 @@ export async function getChatResponse(
     message: string
 ): Promise<ChatResponse> {
 
-    const response = await fetch(`${API_BASE_URL}/chat`, {
+    const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
