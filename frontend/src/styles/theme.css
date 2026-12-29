@@ -62,4 +62,11 @@
    --font-brand: "Space Grotesk", sans-serif;
    --font-primary: "DM Sans", sans-serif;
    --font-heading: "Manrope", sans-serif;
+
+   /* ========================================
+      Shadows
+   ======================================== */
+
+   --shadow-popover: 0 4px 40px rgba(0, 0, 0, 0.3);
+   --shadow-composer: 0 4px 10px rgba(0, 0, 0, 0.2);
 }

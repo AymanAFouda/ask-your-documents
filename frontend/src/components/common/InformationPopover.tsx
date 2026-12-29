@@ -10,7 +10,7 @@ export default function DocumentItem() {
                 relative z-10 w-[80vw] max-w-3xl h-[80vh]
                 bg-surface text-foreground
                 overflow-y-auto custom-scrollbar
-                shadow-[0_4px_40px_rgba(0,0,0,0.3)]
+                shadow-popover
             "
         >
             <div className="space-y-7 p-6 font-primary text-foreground md:p-8">
