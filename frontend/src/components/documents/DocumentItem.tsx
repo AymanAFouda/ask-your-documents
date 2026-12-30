@@ -36,6 +36,7 @@ export default function DocumentItem( { document, onDelete, deletingDocumentId }
             className={`
                 flex border justify-between items-center p-2 rounded-lg
                 ${document.status? statusStyles[document.status] : statusStyles["READY"]}
+                transition-colors duration-200
             `}
         >
             <div className="min-w-0 flex-1">

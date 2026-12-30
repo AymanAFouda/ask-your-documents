@@ -75,7 +75,7 @@ export default function DocumentItem() {
                         You can upload documents in the following formats:
                     </p>
 
-                    <dl className="divide-y divide-border text-sm">
+                    <dl className="divide-y divide-border text-sm mb-0">
                         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                             <dt className="font-semibold sm:w-40 sm:shrink-0">
                                 Documents
