@@ -12,6 +12,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
+import com.aymanfouda.askyourdocuments.ingestion.RawTextDoclingDocumentParser;
 
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
@@ -49,6 +50,8 @@ public class DocumentIngestionService {
                         .maxTokens(512)
                         .tokenizer("Qwen/Qwen3-Embedding-0.6B")
                         .mergePeers(true)
+                        .includeRawText(true)
+                        .useMarkdownTables(true)
                         .build()
                 )
                 .convertOptions(
@@ -56,6 +59,7 @@ public class DocumentIngestionService {
                         .doOcr(false)
                         .build()
                 )
+                .documentParser(new RawTextDoclingDocumentParser())
                 .build()
                 .get()
                 .stream()

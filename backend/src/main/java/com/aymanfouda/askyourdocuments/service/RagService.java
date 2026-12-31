@@ -39,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 
 import com.aymanfouda.askyourdocuments.dto.ChatRagResponse;
+import com.aymanfouda.askyourdocuments.dto.SourceReference;
 import com.aymanfouda.askyourdocuments.dto.SourceReferenceMetadata;
 
 import lombok.extern.slf4j.Slf4j;
@@ -273,37 +274,59 @@ public class RagService {
 
         matcher.appendTail(updatedAnswer);
 
-        // Include only sources cited in the final answer and assign their new citation numbers
-        List<SourceReferenceMetadata> filteredSources = new ArrayList<>();
+        // Build the final source list in the order citations appear in the answer
+        List<SourceReferenceMetadata> filteredSourcesMetadata = new ArrayList<>();
+        List<SourceReference> filteredSourcesWithContent = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> entry : citationMap.entrySet()) {
 
             // Retrieve the original chunk metadata using its original source number
             SourceReferenceMetadata chunkMetadata = sourcesMetadata.get(entry.getKey() - 1);
 
-            // Preserve the original metadata while assigning the new citation number
-            filteredSources.add(new SourceReferenceMetadata(
+            // Assign the updated citation number while preserving the source metadata
+            SourceReferenceMetadata sourceReference = new SourceReferenceMetadata(
                 entry.getValue(),
                 chunkMetadata.documentId(),
                 chunkMetadata.fileName(),
                 chunkMetadata.chunkIndex(),
                 chunkMetadata.pageNumbers()
+            );
+
+            filteredSourcesMetadata.add(sourceReference);
+
+            // Retrieve the original chunk content using its original source number
+            Object rawTextValue = retrievedChunks.get(entry.getKey() - 1)
+                .getMetadata()
+                .get("raw_text");
+
+            String sourceContent;
+
+            if (rawTextValue instanceof String rawText && !rawText.isBlank()) {
+                sourceContent = rawText;
+            } else {
+                // Fallback to the contextualized chunk content
+                sourceContent = retrievedChunks.get(entry.getKey() - 1).getText();
+            }
+
+            filteredSourcesWithContent.add( new SourceReference(
+                sourceReference,
+                sourceContent
             ));
         }
 
         // Persist the user message and the final answer with its corresponding source metadata
         saveConversationTurn(
-            sessionId, 
-            message, 
-            updatedAnswer.toString(), 
-            filteredSources
+            sessionId,
+            message,
+            updatedAnswer.toString(),
+            filteredSourcesMetadata
         );
 
         // Return the final answer and metadata for the sources it references
         return new ChatRagResponse(
-            sessionId, 
-            updatedAnswer.toString(), 
-            filteredSources
+            sessionId,
+            updatedAnswer.toString(),
+            filteredSourcesWithContent
         );
     }
 
