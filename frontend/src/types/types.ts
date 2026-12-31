@@ -18,12 +18,17 @@ export interface ChatResponse {
     sources?: SourceReference[];
 }
 
-export interface SourceReference {
+export interface SourceReferenceMetadata {
     sourceNumber: number;
     documentId: string;
     fileName: string;
     chunkIndex: number;
     pageNumbers: number[];
+}
+
+export interface SourceReference {
+    metadata: SourceReferenceMetadata;
+    content: string;
 }
 
 export type DocumentStatus = "PROCESSING" | "READY" | "FAILED";
