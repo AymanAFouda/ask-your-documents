@@ -19,9 +19,11 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.aymanfouda.askyourdocuments.dto.DocumentSummary;
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
 import com.aymanfouda.askyourdocuments.repository.DocumentRepository;
+import com.aymanfouda.askyourdocuments.service.ingestion.DocumentIngestionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +44,10 @@ public class DocumentService {
 
     public List<Document> getAllDocuments() {
         return documentRepository.findAllByOrderByUploadedAtAsc();
+    }
+    
+    public List<DocumentSummary> findAllSummaries() {
+        return getAllDocuments().stream().map(DocumentSummary::from).toList();
     }
 
     public Document getDocumentById(UUID id) {

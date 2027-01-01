@@ -31,25 +31,26 @@ import org.springframework.ai.session.compaction.CompactionStrategy;
 import org.springframework.ai.session.compaction.CompactionTrigger;
 import org.springframework.ai.session.compaction.TokenCountTrigger;
 import org.springframework.ai.session.compaction.WindowCompactionStrategy;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 
 import com.aymanfouda.askyourdocuments.dto.ChatRagResponse;
+import com.aymanfouda.askyourdocuments.dto.RetrievedSource;
 import com.aymanfouda.askyourdocuments.dto.SourceReference;
 import com.aymanfouda.askyourdocuments.dto.SourceReferenceMetadata;
+import com.aymanfouda.askyourdocuments.service.rag.RagRequestContext;
+import com.aymanfouda.askyourdocuments.tool.DocumentTools;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-public class RagService {
+public class ChatService {
 
     private final ChatClient chatClient;
-    private final VectorStore vectorStore;
+    private final DocumentTools documentTools;
     private final SessionService sessionService;
     private final QueryTransformer queryTransformer;
 
@@ -61,19 +62,19 @@ public class RagService {
     private static final Pattern CITATION_PATTERN =
         Pattern.compile("\\[(§\\d+(?:\\s*,\\s*§\\d+)*)\\]");
 
-    public RagService(
+    public ChatService(
         OllamaChatModel chatModel,
-        VectorStore vectorStore,
         SessionService sessionService,
         QueryTransformer queryTransformer,
+        DocumentTools documentTools,
         @Value("${rag-system-prompt.path}") Resource systemPromptSource,
         @Value("${rag.history.compaction-threshold}") int compactionThreshold,
         @Value("${rag.history.token-budget}") int historyTokenBudget
     ) {
         this.chatClient = ChatClient.create(chatModel);
-        this.vectorStore = vectorStore;
         this.sessionService = sessionService;
         this.queryTransformer = queryTransformer;
+        this.documentTools = documentTools;
 
         this.systemPrompt = loadSystemPrompt(systemPromptSource);
 
@@ -117,10 +118,9 @@ public class RagService {
             histoCompactionStrategy
         );
 
-        // Load the conversation history to provide context for follow-up questions and answer generation
         List<Message> history = sessionService.getActiveMessages(sessionId);
         
-        // Convert follow-up questions into standalone queries before document retrieval
+        // Contextualize follow-up questions before they are used for document searches
         String retrievalQuery = message;
         
         if (!history.isEmpty()) {
@@ -132,102 +132,40 @@ public class RagService {
             retrievalQuery = queryTransformer.transform(query).text();
         }
 
-        // Add Qwen3's retrieval-specific instruction to guide query embedding
-        String instruction = "Given a user question, retrieve relevant passages from the" + 
-            "provided documents that directly answer the question";
-        String formattedQuery = "Instruct: " + instruction + "\nQuery: " + retrievalQuery;
-        
-        // Retrieve the most relevant document chunks using vector similarity search
-        SearchRequest searchRequest = SearchRequest.builder()
-            .query(formattedQuery)
-            .topK(8)
-            .similarityThreshold(0.4)
-            .build();
+        // Keep retrieved sources isolated to this chat request
+        RagRequestContext requestContext = new RagRequestContext();
 
-        List<org.springframework.ai.document.Document> retrievedChunks = vectorStore
-            .similaritySearch(searchRequest);
-
-        // Skip LLM generation when no chunks satisfy the retrieval criteria
-        if (retrievedChunks.isEmpty()) {
-            String fallbackAnswer = "I couldn't find enough relevant information in your uploaded documents to answer this question." 
-                + " Try rephrasing your question or uploading a document that covers this topic.";
-
-            saveConversationTurn(sessionId, message, fallbackAnswer, List.of());
-
-            return new ChatRagResponse(
-                sessionId,
-                fallbackAnswer,
-                List.of()
-            );
-        }
-
-        // Build the LLM context and collect metadata for the retrieved chunks
-        List<SourceReferenceMetadata> sourcesMetadata = new ArrayList<>();
-        StringBuilder context = new StringBuilder();
-
-        for (int i=0; i < retrievedChunks.size(); i++) {
-            org.springframework.ai.document.Document chunk  = retrievedChunks.get(i);
-            Map<String, Object> metadata = chunk.getMetadata();
-
-            // Extract the chunk's metadata and assign its source number
-            int sourceNumber = i+1;
-            String documentId = metadata.get("document_id").toString();
-            String fileName = metadata.get("file_name").toString();
-            Integer chunkIndex = (Integer) metadata.get("chunk_index");
-            List<Integer> pageNumbers = (List<Integer>) metadata.get("page_numbers");
-            String text = chunk.getText();
-
-            // Include the source content and its identifier in the context provided to the LLM
-            context.append("""
-                ===== SOURCE %d =====
-
-                sourceNumber: %d
-                fileName: %s
-
-                BEGIN SOURCE CONTENT
-
-                %s
-
-                END SOURCE CONTENT
-
-                """.formatted(sourceNumber, sourceNumber, fileName, text));
-
-            // Keep the original source metadata for citation mapping after answer generation
-            sourcesMetadata.add(new SourceReferenceMetadata(
-                sourceNumber,
-                documentId,
-                fileName,
-                chunkIndex,
-                pageNumbers
-            ));
-        }
-
-        // Combine the original user question with the retrieved excerpts
-        String userPrompt = """
-            Question:
-            %s
-
-
-            Retrieved document excerpts:
-            %s
-            """.formatted(message, context);
-
-        // Build the prompt with the system instructions, conversation history, and current request
         List<Message> promptMessages = new ArrayList<>();
 
         promptMessages.add(new SystemMessage(systemPrompt));
         promptMessages.addAll(history);
-        promptMessages.add(new UserMessage(userPrompt));
+
+        promptMessages.add(new UserMessage("""
+            User question:
+            %s
+
+            Standalone retrieval query:
+            %s
+            """.formatted(message, retrievalQuery)));
 
         Prompt prompt = new Prompt(promptMessages);
 
-        // Generate the response using the retrieved document context
+        // Allow the model to select and execute the available document tools
         String answer = chatClient
             .prompt(prompt)
+            .tools(documentTools)
+            .toolContext(Map.of(
+                RagRequestContext.CONTEXT_KEY,
+                requestContext
+            ))
             .call()
             .content();
 
-        // Renumber citations according to the order in which sources first appear in the answer 
+        if (answer == null) {
+            answer = "";
+        }
+
+        // Validate citations and assign new numbers based on their first appearance
         Map<Integer, Integer> citationMap = new LinkedHashMap<>();
 
         Matcher matcher = CITATION_PATTERN.matcher(answer);
@@ -235,31 +173,25 @@ public class RagService {
 
         while (matcher.find()) {
 
-            // Extract individual source numbers from the citation group
             String[] numbers = matcher.group(1).split(",");
-
-            // Collect the new citation numbers while preserving their order and removing duplicates
             Set<Integer> newNumbers = new LinkedHashSet<>();
 
             for (String number : numbers) {
-                Integer original = Integer.parseInt(number.trim().substring(1));
+                int original = Integer.parseInt(number.trim().substring(1));
 
-                // Keep only citation numbers that correspond to retrieved chunks
-                if (original >= 1 &&
-                    original <= retrievedChunks.size()) {
+                // Accept only sources registered during this request
+                if (requestContext.getBySourceNumber(original) != null) {
 
-                    // Assign a sequential citation number the first time a source appears
                     citationMap.putIfAbsent(
                         original,
                         citationMap.size() + 1
                     );
 
-                    // Retrieve the new citation number assigned to the original source
                     newNumbers.add(citationMap.get(original));
                 }
             }
 
-            // Reconstruct the citation using the new source numbers.
+            // Reconstruct the citation using the new source numbers
             String replacement = newNumbers.isEmpty()
                 ? ""
                 : newNumbers.stream()
@@ -274,43 +206,30 @@ public class RagService {
 
         matcher.appendTail(updatedAnswer);
 
-        // Build the final source list in the order citations appear in the answer
+        // Build the response sources in citation order
         List<SourceReferenceMetadata> filteredSourcesMetadata = new ArrayList<>();
+
         List<SourceReference> filteredSourcesWithContent = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> entry : citationMap.entrySet()) {
 
-            // Retrieve the original chunk metadata using its original source number
-            SourceReferenceMetadata chunkMetadata = sourcesMetadata.get(entry.getKey() - 1);
+            RetrievedSource source = requestContext.getBySourceNumber(entry.getKey());
 
-            // Assign the updated citation number while preserving the source metadata
-            SourceReferenceMetadata sourceReference = new SourceReferenceMetadata(
+            SourceReferenceMetadata originalMetadata = source.metadata();
+
+            SourceReferenceMetadata updatedMetadata = new SourceReferenceMetadata(
                 entry.getValue(),
-                chunkMetadata.documentId(),
-                chunkMetadata.fileName(),
-                chunkMetadata.chunkIndex(),
-                chunkMetadata.pageNumbers()
+                originalMetadata.documentId(),
+                originalMetadata.fileName(),
+                originalMetadata.chunkIndex(),
+                originalMetadata.pageNumbers()
             );
 
-            filteredSourcesMetadata.add(sourceReference);
-
-            // Retrieve the original chunk content using its original source number
-            Object rawTextValue = retrievedChunks.get(entry.getKey() - 1)
-                .getMetadata()
-                .get("raw_text");
-
-            String sourceContent;
-
-            if (rawTextValue instanceof String rawText && !rawText.isBlank()) {
-                sourceContent = rawText;
-            } else {
-                // Fallback to the contextualized chunk content
-                sourceContent = retrievedChunks.get(entry.getKey() - 1).getText();
-            }
+            filteredSourcesMetadata.add(updatedMetadata);
 
             filteredSourcesWithContent.add( new SourceReference(
-                sourceReference,
-                sourceContent
+                updatedMetadata,
+                source.rawText()
             ));
         }
 
@@ -322,7 +241,6 @@ public class RagService {
             filteredSourcesMetadata
         );
 
-        // Return the final answer and metadata for the sources it references
         return new ChatRagResponse(
             sessionId,
             updatedAnswer.toString(),

@@ -1,4 +1,4 @@
-package com.aymanfouda.askyourdocuments.service;
+package com.aymanfouda.askyourdocuments.service.ingestion;
 
 import java.util.UUID;
 
@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.entity.DocumentStatus;
+import com.aymanfouda.askyourdocuments.service.DocumentEventService;
+import com.aymanfouda.askyourdocuments.service.DocumentService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

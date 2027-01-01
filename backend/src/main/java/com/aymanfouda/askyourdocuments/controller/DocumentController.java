@@ -14,8 +14,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
 import com.aymanfouda.askyourdocuments.service.DocumentEventService;
-import com.aymanfouda.askyourdocuments.service.DocumentIngestionJobService;
 import com.aymanfouda.askyourdocuments.service.DocumentService;
+import com.aymanfouda.askyourdocuments.service.ingestion.DocumentIngestionJobService;
 
 import lombok.RequiredArgsConstructor;
 

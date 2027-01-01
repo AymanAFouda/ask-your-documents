@@ -1,4 +1,4 @@
-package com.aymanfouda.askyourdocuments.ingestion;
+package com.aymanfouda.askyourdocuments.service.ingestion;
 
 import java.util.List;
 import java.util.Map;

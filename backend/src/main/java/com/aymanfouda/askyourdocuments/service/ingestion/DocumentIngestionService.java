@@ -1,4 +1,4 @@
-package com.aymanfouda.askyourdocuments.service;
+package com.aymanfouda.askyourdocuments.service.ingestion;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +12,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.aymanfouda.askyourdocuments.entity.Document;
-import com.aymanfouda.askyourdocuments.ingestion.RawTextDoclingDocumentParser;
 
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
