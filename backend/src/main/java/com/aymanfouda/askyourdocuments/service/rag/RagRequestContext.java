@@ -39,7 +39,18 @@ public class RagRequestContext {
 
         int sourceNumber = sourcesByNumber.size() + 1;
 
-        List<Integer> pageNumbers = (List<Integer>) metadata.get("page_numbers");
+        // Read page numbers from chunk metadata and handle no page numbers
+        List<Integer> pageNumbers;
+
+        if (!( metadata.get("page_numbers") instanceof List<?> pages)) {
+            pageNumbers = List.of();
+        } else {
+            pageNumbers = pages.stream()
+                .filter(Number.class::isInstance)
+                .map(Number.class::cast)
+                .map(Number::intValue)
+                .toList();
+        }
 
         String content = chunk.getText();
 

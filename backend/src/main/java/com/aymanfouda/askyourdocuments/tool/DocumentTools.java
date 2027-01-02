@@ -47,7 +47,11 @@ public class DocumentTools {
         @ToolParam(description = "Standalone search query")
         String query,
 
-        @ToolParam(description = "Document ID to restrict the search. Leave empty to search all documents.")
+        @ToolParam(
+            description = "Document ID to restrict the search to a specific document." + 
+                " Omit this parameter to search all uploaded documents.",
+            required = false
+        )
         String documentId,
 
         ToolContext toolContext
@@ -57,15 +61,26 @@ public class DocumentTools {
             documentId
         );
 
-        RagRequestContext requestContext = getRequestContext(toolContext);
+        try {
+            RagRequestContext requestContext = getRequestContext(toolContext);
 
-        List<org.springframework.ai.document.Document> chunks =
-            vectorSearchService.search(query, documentId);
+            List<org.springframework.ai.document.Document> chunks =
+                vectorSearchService.search(query, documentId);
 
-        return chunks.stream()
-            .map(requestContext::register)
-            .map(DocumentTools::formatSource)
-            .toList();
+            return chunks.stream()
+                .map(requestContext::register)
+                .map(DocumentTools::formatSource)
+                .toList();
+
+        } catch(RuntimeException e) {
+            log.error(
+                "searchDocuments failed. documentId={}",
+                documentId,
+                e
+            );
+
+            throw e;
+        }
     }
 
     @Tool(description = """
@@ -118,9 +133,13 @@ public class DocumentTools {
     private static String formatSource(RetrievedSource source) {
         var metadata = source.metadata();
 
-        String pages = metadata.pageNumbers().isEmpty()
+        List<Integer> pageNumbers = metadata.pageNumbers() == null
+            ? List.of()
+            : metadata.pageNumbers();
+
+        String pages = pageNumbers.isEmpty()
             ? "Not available"
-            : metadata.pageNumbers().toString();
+            : pageNumbers.toString();
 
         return """
             [§%d]
